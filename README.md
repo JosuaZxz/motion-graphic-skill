@@ -16,6 +16,20 @@
 
 ---
 
+## Live Preview Video (Claude Web Chat @ 60fps)
+
+<div align="center">
+
+[![Claude Web Chat 60fps Commercial Preview](./docs/claude_webchat_preview.webp)](./docs/claude_webchat_preview.mp4)
+
+**[Watch / Download 1920x1080 @ 60fps MP4 with Audio](./docs/claude_webchat_preview.mp4)** · **[Full Master Release Asset (`v2.0.0`)](https://github.com/JosuaZxz/motion-graphic-skill/releases/tag/v2.0.0)**
+
+*Click the preview above to open the 1080p 60fps MP4 player with real mechanical typing & mouse click foley mastered at -14.2 LUFS.*
+
+</div>
+
+---
+
 ## Overview
 
 `motion-graphic-skill` (**v2.0.0 / Engine v12.0**) equips AI coding agents with a complete commercial motion graphics studio pipeline in **Remotion 4 (`React + TypeScript`)** and **Python DSP (`numpy` + `scipy`)**. Built around studio standards from Apple, Ordinary Folk, BUCK, Slack, and Anthropic, it replaces amateur templates with pure 2D physics, borderless tactile UI choreography, seamless in-place transformations, organic multi-instrument music synthesis, and broadband real CC0 foley mastering.
@@ -99,7 +113,9 @@ python scripts/motion_qa.py out/video_final.mp4 out/qa --pacing serene
 ```text
 motion-graphic-skill/
 ├── docs/
-│   └── showcase.png                              # 1920x1280 2x2 16:9 showcase from verified 60fps films
+│   ├── showcase.png                              # 1920x1320 2x2 16:9 showcase from verified 60fps films
+│   ├── claude_webchat_preview.webp               # Auto-playing animated preview (960x540) rendered in README
+│   └── claude_webchat_preview.mp4                # 1920x1080 @ 60fps preview MP4 with real CC0 foley (-14.2 LUFS)
 ├── skills/
 │   └── motion-graphic-skill/
 │       ├── SKILL.md                              # Engine v12.0 core skill rules & 3-stage pipeline
