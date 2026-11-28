@@ -1,45 +1,72 @@
 ---
 name: motion-graphic-skill
-description: Use when creating commercial motion graphics, SaaS/app ads, stylized 2.5D/3D product films, hybrid AI-footage spec reels, or editorial collage explainers (16:9 or 9:16) with mandatory visual storyboard/stills approval, unified OKLCH color systems, stylized cel/studio Blender 3D integration, object-carried transitions, and real CC0/synthesized sound mastering.
+description: Use when creating commercial motion graphics, SaaS/app ads, After Effects-grade 2.5D/3D product films, hybrid AI-footage spec reels, or editorial collage explainers (16:9 or 9:16) with mandatory visual storyboard/stills approval, anti-slop spatial compositing, unified OKLCH color systems, Blender 5.2 / R3F VFX optics, 180-deg optical shutter blur, match-cut continuity, warm studio audio synthesis, and tactile UI choreography.
 ---
 
-# Motion Graphic Skill
+# Motion Graphic Engine v12.0 (Flagship Pure 2D Craft & Borderless Interactive SaaS)
 
-Produce studio-grade `16:9` (`1920x1080`) or `9:16` (`1080x1920`) commercial motion graphics built around unified OKLCH color restraint (`<= 3 hues/scene`), seamless 2D/2.5D/3D integration, mandatory visual approval gates, object-carried transitions, and measured `-14 to -16 LUFS` mobile-speaker audio punch.
+Build commercial motion graphics led by **Agency-Grade Pure 2D Vector Metamorphosis & Tactile Interactive UI Choreography** (Elastic Physics, Liquid Metaball Ink Portals, Exact Vertex-Matched Bezier Morphing, Staggered Column Shutters, Color-Field Tides, and Shared-Anchor Cursor Interaction) at native 60fps in React/Remotion.
 
-Always scaffold new projects from [assets/starter](./assets/starter) rather than rewriting easing curves, OKLCH color helpers, stylized Blender shaders, CC0 SFX kits, or render harnesses from scratch.
+**Flagship Interactive SaaS & Zero-Pop Finishing Rules (v12.0):**
+- **Shared-Anchor Cursor & Camera Lock:** Mount `<InteractiveCursorLayer>` INSIDE `<StudioCameraRig driftAmp={0}>` and derive BOTH interactive UI target positions and cursor waypoints from identical stage coordinate constants (`SEND_BTN`, `PUBLISH_BTN`, `SLIDER_START`, `ANNUAL_BTN`) so every click stays dead-on through macro pushes (`1.0x -> 2.4x`) with zero wobble.
+- **Constant Zero-Pop Finishing (`<CinemaPostGrade dark={false} />`):** Keep `<CinemaPostGrade>` lighting mode constant across the entire film (never hard-toggle `dark` mid-shot, which causes 1-frame luminance pops in `motion_qa.py`).
+- **Broadband Real CC0 Foley Bus:** Keep `assets/sfx/typing.ogg` (`place_real_typing` synced 1:1 via `build_typing_char_times`) and `assets/sfx/click.ogg` (`place_real_mouse_click` `-5ms` before exact click) on an unmuffled `42 Hz - 16.5 kHz` `foley_bus` with `-4.0 to -5.5 dB` music pockets.
 
-## Bundled Resources
-- [assets/starter](./assets/starter): Runnable Remotion 4 + Blender sequence + hybrid overlay + Python DSP starter (`Root.tsx`, `HybridOverlays.tsx`, `MotionPrimitives.tsx`, `Scene3DPrimitives.tsx`, `stylized_blender_lib.py`, `assets/sfx/` CC0 `.ogg` kit, `make_storyboard_grid.py`, `gen_voice.py`, `detect_beats.py`, `make_audio.py`, `motion_qa.py`).
-- [references/storyboard-and-brand-workflow.md](./references/storyboard-and-brand-workflow.md): Brand ingredients folder standard, 1-page Brand Sheet format, Visual Numbered Storyboard Grid + Shape Check, Stills-First approval gate, and the 12 core commercial motion rules.
-- [references/archetypes-and-palettes.md](./references/archetypes-and-palettes.md): OKLCH `1 primary + 1 accent + 2-3 hue-tinted neutrals` color discipline (`editorialPop`, `daylightStudioGlass`, `highEnergyCoralDark`, `draftingStudio`, `obsidianSpotlight`), 3D-to-2D hex lock, and `9:16` `900x1400` safe bounds.
-- [references/3d-engine-pipeline.md](./references/3d-engine-pipeline.md): Primary **Engine A2 (`blender-stylized-25d`: EEVEE + `Standard` transform + 3-band Cel/Matte shaders + Solidify ink outlines + RGBA PNG)**, **Engine A3 (`studio-glass-25d` on bright `#F5F6F8` cyclorama)**, **Engine A1 (`photoreal-hardware` Cycles OPTIX)**, and lightweight `@remotion/three` rules.
-- [references/fx-simulations-and-audio-punch.md](./references/fx-simulations-and-audio-punch.md): Stylized cel/matte Mantaflow `FLUID` splashes, height-ramped 3D block waves, 3D swirl ribbons, `HIT -> Hold -> Object-Carried Wipe` pacing, CC0 `.ogg` foley integration (`assets/sfx/`), and mandatory `>= 30%` `350-16kHz` speaker presence audit.
-- [references/hybrid-footage-and-collage.md](./references/hybrid-footage-and-collage.md): **Engine B** (`Higgsfield` CLI / local fallback `Stills First` + non-destructive Remotion code overlays + dual-aspect recomposition) and **Engine D** (Vox paper-cutout collage, 12 fps cutout wobble over 30 fps camera drift, highlighter sweeps, and puppet cutouts).
-- [references/motion-recipes.md](./references/motion-recipes.md): Object-carried `ObjectFloodWipe`, `EditorialCard`, `HalftoneGridAccent`, physical shape-to-shape morphing, `KineticLiquidWipe`, `RadialSwirlBurst`, `SpringWordBlurReveal`, `PromptTypingCard`, and `Resolve -> Hold -> Reflect` cadence.
+**Anti-Cheap-3D Rule:** NEVER generate crude procedural Blender primitive 3D renders (`bpy.ops.mesh.primitive_*` spheres, bevel cubes, sticks, or plastic cylinders) in commercial videos. Pure 2D vector craft beats plastic procedural 3D cleanly. Use 3D ONLY if the user explicitly requests 3D AND bespoke art-directed assets/lighting exist.
 
-## Mandatory 4-Stage Production Workflow
+**Zero-HUD & Zero-Background-Circle Cliché Rule (v11.5):**
+- **PERMANENTLY BANNED:** Decorative spinning/concentric dashed circles or rings behind subjects (`<circle strokeDasharray=...>`), top-left / top-right slide-deck HUD corner headers (`01 / SPARK`, corner brand tags, `PrintHeader`), corner registration L-ticks, and repeating one fixed cream+terracotta palette across projects.
+- **REQUIRED:** Pure clean negative space (let whitespace breathe like Apple / Ordinary Folk / BUCK), bold full-bleed typographic scale contrast, volume-preserving 2D squash-and-stretch physics (`scaleX * scaleY ~= 1`), per-property independent timing (position, scale, opacity, and rotation never locked rigidly on identical frames), hero-motivated in-place transitions (pill expansion flood, vertical column shutter, silk wave curtain, magnetic emblem convergence), and genuine brand/color diversity.
 
-### Stage 1: Brand Folder, Palette Lock & Production Engine Routing
-1. Populate `public/assets/` before designing (`logo.png`/`svg`, real UI screenshots `ui/*.png`, product reference `product_ref.*`, optional `brand-sheet.md` or custom `sfx/`).
-2. Lock ONE OKLCH palette archetype (`archetypes-and-palettes.md`) with strict **`<= 3` hues per scene** (`1 primary + 1 accent + hue-tinted neutrals`) and ONE concept-native motion language:
-   - **Clean Editorial Explainers & Brand Stories -> `coralNavyEditorial` (`#F4F2ED` ivory, `#171654` navy, `#F27457` coral, `#DDE5F7` periwinkle) or `mintApricotMinimal`** paired with **Engine A2 (`stylized-25d` smooth matte shading via `make_matte_editorial_material`, ZERO heavy neon, ZERO generic top loading bar!)**.
-   - **Clean App / Frosted UI Showcases (`DiH9Pek312c` style) -> `daylightStudioGlass`** (`#F5F6F8` bright studio canvas, `#0A84FF` cobalt, clean embedded glass panes) paired with **Engine A3** or **Engine C**.
-   - **High-Contrast Kinetic Launches -> `editorialPop` or `highEnergyCoralDark`** (`#0B121F` midnight navy-ink, `#F5EFE6` cream, `#FF5A1F` coral height ramps; never cyber-neon rainbow clutter!).
-   - **Photoreal Hardware Products (buds/cameras) -> `obsidianSpotlight` + Engine A1 (`photoreal-hardware` Cycles OPTIX)** paired exclusively with restrained hairline callouts (`NonDestructiveSpecCallout`).
-   - **Real/AI Footage Ads -> Engine B (`hybrid-footage`)**; **Paper Collage / Puppet Stories -> Engine D (`vox-collage`)**.
-3. Keep `CornerMascot`, persistent top loading/progress bars, generic `01 //` eyebrow pills, and glowing halo arcs **disabled by default**. Build bespoke visuals uniquely tied to the concept of the script!
+**No-Slideshow-Panning & In-Place Metamorphosis Rule (v11.0):** NEVER build a commercial out of sequential side-to-side or up-and-down camera slides (`left: 0, 2200, 4400`), and NEVER toggle `filter: hasBlur ? url(#blur) : undefined` on a full-screen container (which causes 1-frame GPU layer-recomposition stuttering in Chromium). Transform scenes **in-place** using continuous physical & geometric mechanics:
+1. **Hero Pill/Portal Expansion Flood & Liquid Metaball Reveal**
+2. **Exact Vertex-Matched Cubic Bezier Shape Morphing** (`morphClosedBezier` over uniform clockwise N-point loops)
+3. **Staggered Vertical Column Shutter & Silk Wave Color-Field Tides**
+4. **Origami Bento / Mosaic Convergence & Split-Cover Parting**
 
-### Stage 2: Mandatory Visual Approval Gate (STOP Before Full Render)
-1. **For Engines A1/A2/A3, C, and D:** Draft a numbered storyboard (`1..N`) specifying timestamps, palette per shot, shot action, and exact **Object-Carried / Physical Transition** (`"How Shot N becomes Shot N+1"`), render preview stills (plus a side-by-side **Shape Check** verifying 3D-to-2D style harmony and exact hex lock), compile via `python scripts/make_storyboard_grid.py storyboard.json out/storyboard_grid.png`, and get user approval before full sequence rendering.
-2. **For Engine B (`Stills First`):** Generate hero beat stills first, assemble `--mode strip`, and get approval before animating clips.
+**Bespoke Styleframe Visual Density Rule:** Never leave 70% of the canvas awkwardly bare with generic placeholder waves, yet never clutter negative space with fake telemetry circles or corner HUD labels. Visual richness comes strictly from purposeful focal subjects, tactile color-blocks, physical cause-and-effect motion, and living typographic hierarchy that pass the **Standalone Poster Test**.
 
-### Stage 3: Build Visuals First (`<= 3 Hues/Scene`, Full-Frame Scene Transitions & Restraint)
-1. **Unified 2D + 3D Surface Language & Clamped 3D Overlap (`ClampedBlenderFrame`):** For `Engine A2`, render Blender objects/liquids in `BLENDER_EEVEE` (`Standard` color transform, `film_transparent = True`, 3-band Cel/Matte shaders, telephoto/ortho camera) as `RGBA` PNGs. Never mount a single global unclamped 3D sequence that hard-cuts in 1 frame while a flat background wipe happens behind it. Instead, give each scene its own `<ClampedBlenderFrame minFrame={a} maxFrame={b} />` inside that scene's container so outgoing and incoming 3D props overlap across `0.60-0.66s` (`18-20 frames`), scale/glide/tilt physically with the transition, and are bridged by a full-frame multi-band editorial transition overlay at `zIndex: 45` (`Concentric Iris Portal`, `Diagonal Triple-Band Architectural Shutter`, `Multi-Layer Flowing Wave Crest`, or `Botanical Sun-Bloom Portal`).
-2. **Restraint & Rhythm:** Move something within frames `0-15`. Alternate crisp `HIT` frames with calm `>= 0.3s` readability holds (`Resolve -> Beat of Stillness -> Reflect`), obeyed by one camera intent per shot (`push` OR `pan` OR `pull-back`), `1/3` distance breaks, and clear `9:16` safe margins (`top >= 150px`, `side >= 72px`, `bottom >= 260px`). Never put em dashes (`U+2014`) in copy.
-3. Run `npx tsc --noEmit` and visually inspect key stills (including transition midpoint frames!) via `node scripts/render-stills.mjs --comp <MainShort|MainWide> --scale 0.75 --out out/stills <frames...>` before full encode.
+**Organic Multi-Act Chill Score Rule (`studio_synth.py` v8.0):** For chill/poised brand films, use `render_chill_organic_score` (`80 BPM` 4-act evolving arrangement: solo **felt piano** -> swung pocket + **upright bass** + **Karplus-Strong nylon acoustic guitar** -> **Juno chorus pad** + half-time breakdown + pitched **reverse-piano swell** -> resolved tonic finale). Verify `--pacing serene`, inspect **dense `10fps` visual strips across EVERY transformation** before delivery.
 
-### Stage 4: Sound Design Last, CC0 Foley + Transition Sweeps + Speaker Audit, Render & QA
-1. **Visuals First, Sound Last:** Lock cut/landing frames first, then trigger CC0 foley SFX (`assets/sfx/` or custom kit) `2-3 frames` *before* visual impacts alongside harmonic rhythmic stems (`112-128 BPM`), stereo transition glissandos (`place_transition_gliss` + `whoosh`/`swoosh_fast`/`pop` across every scene handoff), and optional duration-locked Fish Audio `s2-pro` VO.
-2. **Speaker Presence Audit (`dsp.py`):** Run `python scripts/make_audio.py` -> `public/audio/mix.wav` (`48 kHz`, `-14.0 LUFS` to `-16.0 LUFS`, True Peak `<= -1.2 dBTP`) and enforce **`SPEAKER_PRESENCE (350 Hz - 16 kHz) >= 30%`**.
-3. Render video (`node scripts/render-video.mjs`), mux with `ffmpeg`, audit final MP4 via `python scripts/motion_qa.py`, inspect extracted MP4 frames directly, and clean temp caches before handoff.
+> [!IMPORTANT]
+> **Anti-Monoculture, Anti-Clone & New Preview Policy:** Abstract motion craft across genres (Dia, Ordinary Folk, ManvsMachine, BUCK, Oddfellows, Apple, Anthropic *Keep Thinking*), never copy another brand's dots or clone one fixed template. Always scaffold a **100% brand-new project and render a fresh preview MP4**. Never push to GitHub unless explicitly requested.
+
+Before writing scene code, read:
+- `[references/creative-styles-catalog.md](references/creative-styles-catalog.md)` (**Mandatory Step 1: 6 Distinct Disciplines & Non-UI Styles Router**)
+- `[references/anti-slop-vfx-rules.md](references/anti-slop-vfx-rules.md)` (`B-S6`, `M-S1`, `U-S7`, `U-S8` interaction & optical separation rules)
+- `[references/archetypes-and-palettes.md](references/archetypes-and-palettes.md)` (OKLCH palettes, font pairings, paper/charcoal/color-field contrasts)
+- `[references/studio-motion-craft.md](references/studio-motion-craft.md)` (Macro camera push, speed graphs, borderless elevation & cursor discipline)
+- `[references/motion-recipes.md](references/motion-recipes.md)` (`VfxCompositor.tsx`, `LaunchMotionKit.tsx` camera/motion primitives, 60fps rules)
+- `[references/fx-simulations-and-audio-punch.md](references/fx-simulations-and-audio-punch.md)` (Split-bus `studio_synth.py` mastering: `-14.2 LUFS`)
+- `[references/storyboard-and-brand-workflow.md](references/storyboard-and-brand-workflow.md)` (Visual stills gate + dense transition strip verification)
+
+---
+
+## Stage 1: Unified Aesthetic World & Narrative Pacing
+
+1. Choose **one cohesive visual universe** + crisp contrast pair:
+   - *Tactile Light Studio (`EDITKIT` DNA):* Architectural pale cyclorama (`#ECEDF1`), crisp matte dark UI tools (`#12151C`), real OS cursor choreography, Problem (`Chaos Stack + Red Timecode`) -> Solution (`Live Interactive Panel + Preview`) -> Theme Swatch Morph -> Crisp Offer Lockup.
+   - *Liquid Glass OS (`Nava OS` DNA):* Dark obsidian opening (`SoftHorizonOpening` light horizon slit) -> calm frosted glass desktop (`#F4F6FA`), pull-down sliders, `KeycapShortcutRow` (`Super + Space`), `AutoTilingSplitStage` (`48% / 48%`), multi-space carousel, spec tokens, `StudioCaptionFooter`.
+   - *Hardware & Macro Craft (`LunariaOS` DNA):* Dramatic studio-lit dark aluminum hardware + `1.6x - 1.9x` macro camera pans across active dock magnification, password entry, sliders, progress bars, and tactile modals.
+2. **Timeline Spec (`src/timeline.json`):** Use `"fps": 60`, `24s - 34s`, rotating rhythm between **HIT** (`6-10f`), **BREATHE** (`0.5-1.5s` readable cursor/UI interaction), and **CARRIED WHIP / AUTO-TILE / ZOOM** (`0` ghost opacity crossfades, `0` unmotivated black holds).
+3. If using Blender PNG sequences (`blender_vfx_lib.py`), map sequence indices strictly with **`prog(t, start, end, EASE_LINEAR)`** so sequences never double-ease and stall.
+
+---
+
+## Stage 2: Asset Build, Interactive Scene Graph & Studio Audio
+
+1. **Scaffold Clean Project:** Copy `assets/starter/`, install deps (`npm install`), keep new project folder completely isolated from old demos.
+2. **Remotion VFX & Launch Compositing:** Drive `<RackFocusStage>` + `<VelocityMotionBlur>` (passing `fullFrame` on viewport containers) + `<LaunchMotionKit>` v4.0 widgets (`SoftHorizonOpening`, `InteractiveCursorLayer`, `KeycapShortcutRow`, `AutoTilingSplitStage`, `StudioCaptionFooter`, `InteractiveNodeCanvas`, `DeviceShowcaseStage`, `BentoCapabilityWall`) + subtle `<CinemaPostGrade>`.
+3. **Warm Commercial Audio Mastering:** Build soundtrack + tactile foley using `scripts/studio_synth.py` and `scripts/dsp.py` synced cleanly to `src/timeline.json` events:
+   - Verify `warmBody (20-1200 Hz) >= 72%`, `harshAir (4k-16k Hz) <= 6.5%`, `centroid 220-850 Hz`, `dyn_range >= 5.5 dB`, integrated **`-14.2 LUFS` / `-1.2 dBTP`**.
+   - Never leave repetitive 8th-note high-frequency bleeps/shakers or brickwall compression. Set `ENABLE_AUDIO = true` (`ENABLE_CAPTIONS = false` unless voiceover mode is active).
+
+---
+
+## Stage 3: Visual Critique Loop, Transition Strips & 60fps Export (Mandatory)
+
+1. Run `npx tsc --noEmit` to verify zero TypeScript errors.
+2. Render keyframe contact sheet (`node scripts/render-stills.mjs --comp MainWide --scale 0.50`) and inspect visually via `read_file` to catch clipping, alignment bugs, or low contrast BEFORE full encode.
+3. Export native **60fps (`1920x1080`)**:
+   `node scripts/render-video.mjs --comp MainWide --shutter-samples 1 --concurrency 6 --out out/video_final.mp4 --audio public/audio/mix.wav`
+4. Run `python scripts/motion_qa.py out/video_final.mp4 out/qa`, extract overview + **dense `10fps` visual strips across EVERY transition (`t_trans - 0.5s` to `t_trans + 0.7s`)** + **audio spectrogram**, inspect all via `read_file`, and delete temp build dirs before delivery.

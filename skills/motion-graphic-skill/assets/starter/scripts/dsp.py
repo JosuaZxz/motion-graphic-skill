@@ -383,15 +383,12 @@ def limiter(x, ceil_db=-1.2, look=0.003, rel=0.08):
 
 
 def audit_spectrum(x):
-    """Return spectral energy distribution percentages so mixes never vanish on phone/laptop speakers.
-
-    Requirement from fx-simulations-and-audio-punch.md:
-      mid_high_pct (350 - 16000 Hz) >= 30.0%
-    """
+    """Return spectral energy distribution percentages plus commercial warmth & dynamic range checks."""
     mono = st(x).mean(axis=0)
     fft = np.abs(np.fft.rfft(mono))
     freqs = np.fft.rfftfreq(len(mono), 1.0 / SR)
-    tot = float(np.sum(fft ** 2) + 1e-12)
+    pwr = fft ** 2
+    tot = float(np.sum(pwr) + 1e-12)
     bands = {}
     for lo, hi, key in [
         (20, 120, "20-120"),
@@ -401,9 +398,57 @@ def audit_spectrum(x):
         (4000, 16000, "4000-16000"),
     ]:
         mask = (freqs >= lo) & (freqs < hi)
-        bands[key] = round(100.0 * float(np.sum(fft[mask] ** 2)) / tot, 1)
+        bands[key] = round(100.0 * float(np.sum(pwr[mask])) / tot, 1)
     bands["mid_high_pct"] = round(bands["350-1200"] + bands["1200-4000"] + bands["4000-16000"], 1)
+    bands["warm_body_pct"] = round(bands["20-120"] + bands["120-350"] + bands["350-1200"], 1)
+    bands["centroid_hz"] = round(float(np.sum(freqs * pwr) / tot), 1)
     return bands
+
+
+def audit_commercial_audio(x):
+    """Verify commercial launch soundtrack metrics:
+    - warm_body_pct (20-1200 Hz) >= 70%
+    - presence_pct (1200-4000 Hz): 2.0%-5.0% warm studio / 5.0%-10.5% crisp Google upbeat
+    - harsh_air_pct (4k-16k Hz) <= 6.5% (ideal Google crisp: 1.2%-3.8%)
+    - centroid_hz in 220..880 Hz (ideal Google upbeat: 350..540 Hz)
+    - dyn_range_db (P95/P20 RMS) >= 5.5 dB (ideal upbeat pocket: 8.5..13.5 dB)
+    """
+    arr = st(x)
+    mono = 0.5 * (arr[0] + arr[1])
+    side = 0.5 * (arr[0] - arr[1])
+    stereo_sm = float(np.sqrt(np.mean(side ** 2)) / (np.sqrt(np.mean(mono ** 2)) + 1e-9))
+
+    win = 4096
+    hop = 1024
+    freqs = np.fft.rfftfreq(win, 1.0 / SR)
+    hann = np.hanning(win)
+    centroids = []
+    rms_env = []
+    warm_pwr = 0.0
+    pres_pwr = 0.0
+    air_pwr = 0.0
+    tot_pwr = 1e-12
+    for i in range(0, max(1, len(mono) - win), hop):
+        seg = mono[i : i + win] * hann
+        rms_env.append(float(np.sqrt(np.mean(seg ** 2))))
+        pwr = np.abs(np.fft.rfft(seg)) ** 2
+        s_tot = float(np.sum(pwr)) + 1e-12
+        centroids.append(float(np.sum(freqs * pwr) / s_tot))
+        warm_pwr += float(np.sum(pwr[(freqs >= 20) & (freqs < 1200)]))
+        pres_pwr += float(np.sum(pwr[(freqs >= 1200) & (freqs < 4000)]))
+        air_pwr += float(np.sum(pwr[(freqs >= 4000) & (freqs < 16000)]))
+        tot_pwr += s_tot
+
+    rms_arr = np.array(rms_env) if rms_env else np.array([1e-4])
+    dyn_db = 20.0 * np.log10((np.percentile(rms_arr, 95) + 1e-6) / (np.percentile(rms_arr, 20) + 1e-6))
+    return {
+        "warm_body_pct": round(100.0 * warm_pwr / tot_pwr, 1),
+        "presence_pct": round(100.0 * pres_pwr / tot_pwr, 1),
+        "harsh_air_pct": round(100.0 * air_pwr / tot_pwr, 1),
+        "centroid_hz": round(float(np.median(centroids)) if centroids else 0.0, 1),
+        "dyn_range_db": round(float(dyn_db), 1),
+        "stereo_sm": round(stereo_sm, 3),
+    }
 
 
 def load_audio_sfx(path, gain=1.0):

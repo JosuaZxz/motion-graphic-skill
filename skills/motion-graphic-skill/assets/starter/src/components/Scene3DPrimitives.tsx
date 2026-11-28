@@ -2,9 +2,9 @@ import React, { useMemo } from "react";
 import { useThree } from "@react-three/fiber";
 import { Environment, Lightformer, RoundedBox } from "@react-three/drei";
 import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
-import { useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
-import { EASE_IO, prog } from "../lib/motion";
+import { CURVES, type CurveName, EASE_IO, prog } from "../lib/motion";
+import { useTimelineSec } from "./VfxCompositor";
 
 export type CameraPose3D = {
   t: number;
@@ -12,6 +12,7 @@ export type CameraPose3D = {
   look: [number, number, number];
   fov?: number;
   rollDeg?: number;
+  ease?: CurveName;
 };
 
 const lerpVec3 = (a: [number, number, number], b: [number, number, number], p: number): [number, number, number] => [
@@ -20,7 +21,13 @@ const lerpVec3 = (a: [number, number, number], b: [number, number, number], p: n
   a[2] + (b[2] - a[2]) * p,
 ];
 
-const evalPose3D = (t: number, pts: readonly CameraPose3D[]) => {
+const catmull = (a: number, b: number, c: number, d: number, u: number): number => {
+  const u2 = u * u;
+  const u3 = u2 * u;
+  return 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
+};
+
+const evalPose3D = (t: number, pts: readonly CameraPose3D[], smoothSpline = false) => {
   if (pts.length === 0) return { pos: [0, 1.5, 6] as [number, number, number], look: [0, 0, 0] as [number, number, number], fov: 38, rollDeg: 0 };
   if (t <= pts[0].t) {
     return { pos: pts[0].pos, look: pts[0].look, fov: pts[0].fov ?? 38, rollDeg: pts[0].rollDeg ?? 0 };
@@ -29,11 +36,28 @@ const evalPose3D = (t: number, pts: readonly CameraPose3D[]) => {
     const a = pts[i];
     const b = pts[i + 1];
     if (t <= b.t) {
-      const p = prog(t, a.t, b.t, EASE_IO);
+      const p = prog(t, a.t, b.t, b.ease ? CURVES[b.ease] : EASE_IO);
       const fa = a.fov ?? 38;
       const fb = b.fov ?? 38;
       const ra = a.rollDeg ?? 0;
       const rb = b.rollDeg ?? 0;
+      if (smoothSpline && pts.length >= 3) {
+        const p0 = pts[Math.max(0, i - 1)].pos;
+        const p3 = pts[Math.min(pts.length - 1, i + 2)].pos;
+        const l0 = pts[Math.max(0, i - 1)].look;
+        const l3 = pts[Math.min(pts.length - 1, i + 2)].look;
+        const pos: [number, number, number] = [
+          catmull(p0[0], a.pos[0], b.pos[0], p3[0], p),
+          catmull(p0[1], a.pos[1], b.pos[1], p3[1], p),
+          catmull(p0[2], a.pos[2], b.pos[2], p3[2], p),
+        ];
+        const look: [number, number, number] = [
+          catmull(l0[0], a.look[0], b.look[0], l3[0], p),
+          catmull(l0[1], a.look[1], b.look[1], l3[1], p),
+          catmull(l0[2], a.look[2], b.look[2], l3[2], p),
+        ];
+        return { pos, look, fov: fa + (fb - fa) * p, rollDeg: ra + (rb - ra) * p };
+      }
       return {
         pos: lerpVec3(a.pos, b.pos, p),
         look: lerpVec3(a.look, b.look, p),
@@ -48,18 +72,17 @@ const evalPose3D = (t: number, pts: readonly CameraPose3D[]) => {
 
 type CameraRig3DProps = {
   waypoints: readonly CameraPose3D[];
+  smoothSpline?: boolean;
   beatPulse?: number;
   floatAmp?: number;
 };
 
-/** Deterministic Remotion-frame 3D camera controller (never uses non-deterministic clock deltas). */
-export const CameraRig3D: React.FC<CameraRig3DProps> = ({ waypoints, beatPulse = 0, floatAmp = 0.035 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+/** Deterministic Remotion-frame 3D camera controller (uses sub-frame timeline seconds for shutter blur). */
+export const CameraRig3D: React.FC<CameraRig3DProps> = ({ waypoints, smoothSpline = true, beatPulse = 0, floatAmp = 0.035 }) => {
   const { camera } = useThree();
-  const t = frame / fps;
+  const t = useTimelineSec();
 
-  const pose = evalPose3D(t, waypoints);
+  const pose = evalPose3D(t, waypoints, smoothSpline);
   const floatX = Math.sin(t * 0.85) * floatAmp;
   const floatY = Math.cos(t * 1.15) * (floatAmp * 0.7);
   const punchZ = beatPulse * 0.11;

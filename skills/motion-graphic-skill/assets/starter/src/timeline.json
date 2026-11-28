@@ -1,29 +1,20 @@
 {
   "fps": 30,
-  "totalFrames": 540,
-  "duration": 18.0,
-  "aspect": "9:16",
+  "totalFrames": 900,
+  "duration": 30.0,
+  "aspect": "16:9",
   "shots": {
-    "s1_manual": { "start": 0.0, "end": 3.6 },
-    "s2_prompt": { "start": 3.6, "end": 7.4 },
-    "s3_assembly": { "start": 7.4, "end": 11.2 },
-    "s4_wave": { "start": 11.2, "end": 14.8 },
-    "s5_resolve": { "start": 14.8, "end": 18.0 }
+    "s1_tunnel": { "start": 0.0, "end": 10.0 },
+    "s2_rig": { "start": 9.8, "end": 20.0 },
+    "s3_editorial": { "start": 19.8, "end": 30.0 }
   },
   "events": {
-    "untangleSnap": 1.65,
-    "wipeToPrompt": 3.28,
-    "cursorMove": 4.20,
-    "typeStart": 4.45,
-    "typeClick": 6.15,
-    "wipeToAssembly": 7.08,
-    "block1": 7.72,
-    "block2": 8.24,
-    "block3": 8.76,
-    "block4": 9.28,
-    "wipeToWave": 10.88,
-    "wavePeak": 12.10,
-    "wipeToResolve": 14.48,
-    "resolveHold": 15.18
+    "tunnelPeak": 2.40,
+    "wipeToRig": 9.90,
+    "glintSweep": 14.50,
+    "rackPull": 16.20,
+    "wipeToEditorial": 19.90,
+    "sliceImpact": 24.50,
+    "resolveHold": 28.20
   }
 }

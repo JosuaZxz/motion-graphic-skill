@@ -1,26 +1,32 @@
 import React from "react";
-import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, staticFile } from "remotion";
 import { CaptionsOverlay } from "./components/CaptionsOverlay";
-import { FilmGrainVignette } from "./components/MotionPrimitives";
-import { ACTIVE_PALETTE, ENABLE_AUDIO, StarterScenes } from "./StarterScenes";
+import { SubFrameContext } from "./components/VfxCompositor";
+import {
+  ACTIVE_PALETTE,
+  ENABLE_AUDIO,
+  ENABLE_CAPTIONS,
+  StarterScenes,
+} from "./StarterScenes";
 
-export const ShortComposition: React.FC = () => {
-  const frame = useCurrentFrame();
+export type CompositionProps = {
+  subFrameOffset?: number;
+};
+
+export const ShortComposition: React.FC<CompositionProps> = ({ subFrameOffset = 0 }) => {
   const pal = ACTIVE_PALETTE;
-  const isDark = pal.polarity === "dark";
 
   return (
-    <AbsoluteFill style={{ backgroundColor: pal.bg }}>
-      {ENABLE_AUDIO && <Audio src={staticFile("audio/mix.wav")} />}
+    <SubFrameContext.Provider value={subFrameOffset}>
+      <AbsoluteFill style={{ backgroundColor: pal.bg }}>
+        {ENABLE_AUDIO && <Audio src={staticFile("audio/mix.wav")} />}
 
-      {/* Layer 1..3: Concept-Native Motion Scenes (clean full-frame canvas, zero top loading-bar slop) */}
-      <StarterScenes />
+        {/* Unified Multi-Plane 3D / VFX Stage + Match-Cut Camera Physics */}
+        <StarterScenes />
 
-      {/* Layer 4: Synced Captions (rendered only in voiceover mode) */}
-      <CaptionsOverlay palette={pal} />
-
-      {/* Layer 5: Subtle Tactile Print Grain */}
-      <FilmGrainVignette frame={frame} dark={isDark} />
-    </AbsoluteFill>
+        {/* Optional Word-Synced Captions (voiceover reels only) */}
+        {ENABLE_CAPTIONS && <CaptionsOverlay palette={pal} />}
+      </AbsoluteFill>
+    </SubFrameContext.Provider>
   );
 };

@@ -1,695 +1,538 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { AbsoluteFill, useVideoConfig } from "remotion";
 import tl from "./timeline.json";
 import {
   ARCHETYPES,
   type ArchetypePalette,
   EASE_IO,
-  EASE_OUT,
+  EASE_SNAP,
+  EASE_WHIP,
   FRAUNCES_ITALIC_FONT,
   MONO_FONT,
   SANS_FONT,
+  SERIF_ITALIC_FONT,
+  SPACE_GROTESK_FONT,
+  SYNE_FONT,
+  clamp01,
+  logZoom,
   prog,
 } from "./lib/motion";
-import { ClampedBlenderFrame, CleanWordSlideUp } from "./components/HybridOverlays";
-import { InteractiveCursor } from "./components/MotionPrimitives";
+import { CameraRig3D, GlassPlate3D, StudioStage3D } from "./components/Scene3DPrimitives";
+import {
+  type Camera3DKey,
+  CinemaPostGrade,
+  DepthPlane,
+  KineticIntegratedHeadline,
+  OpticalGlassPanel,
+  RackFocusStage,
+  VelocityMotionBlur,
+  useTimelineSec,
+} from "./components/VfxCompositor";
 
-export const ACTIVE_PALETTE: ArchetypePalette = ARCHETYPES.coralNavyEditorial;
-export const ENABLE_AUDIO = true;
+export const ACTIVE_PALETTE: ArchetypePalette = ARCHETYPES.obsidianSpotlight;
+export const ENABLE_AUDIO = false;
+export const ENABLE_CAPTIONS = false;
+
+const OrbitingGyroMesh: React.FC<{ localT: number }> = ({ localT }) => {
+  const rotA = localT * 0.52;
+  const rotB = -localT * 0.36;
+  return (
+    <group position={[0.1, 0.05, -0.9]}>
+      <GlassPlate3D
+        size={[2.4, 0.12, 1.65]}
+        position={[-0.95, 0.75, -0.9]}
+        rotation={[0.28 + rotB * 0.25, -0.48 + rotA * 0.35, 0.16]}
+        tint="#B8D4FF"
+        emissiveRim="#4C82FF"
+        emissivePower={1.6}
+      />
+      <GlassPlate3D
+        size={[1.75, 0.10, 2.05]}
+        position={[1.05, -0.55, -0.35]}
+        rotation={[-0.22 + rotA * 0.22, 0.52 - rotB * 0.38, -0.18]}
+        tint="#DCEBFF"
+        emissiveRim="#7EA8FF"
+        emissivePower={1.15}
+      />
+      <mesh rotation={[Math.PI * 0.34 + rotA * 0.35, rotB * 0.45, 0.35]}>
+        <torusGeometry args={[1.95, 0.04, 24, 96]} />
+        <meshStandardMaterial
+          color="#E2ECFF"
+          metalness={0.92}
+          roughness={0.14}
+          emissive="#4C82FF"
+          emissiveIntensity={0.62}
+        />
+      </mesh>
+    </group>
+  );
+};
 
 export const StarterScenes: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
-  const pal = ACTIVE_PALETTE;
-  const { s2_prompt, s3_assembly, s4_wave, s5_resolve } = tl.shots;
+  const { width, height, fps } = useVideoConfig();
+  const t = useTimelineSec();
+  const prevT = Math.max(0, t - 1 / fps);
+  const { s1_tunnel, s2_rig, s3_editorial } = tl.shots;
   const ev = tl.events;
 
-  // Transition progress curves (each ~0.64s / 19 frames, EASE_IO)
-  const t1Dur = 0.64;
-  const t2Dur = 0.64;
-  const t3Dur = 0.66;
-  const t4Dur = 0.64;
+  const isWide = width > height;
+  const sc = isWide ? 0.88 : 1.0;
 
-  const p1 = prog(t, ev.wipeToPrompt, ev.wipeToPrompt + t1Dur, EASE_IO);
-  const p2 = prog(t, ev.wipeToAssembly, ev.wipeToAssembly + t2Dur, EASE_IO);
-  const p3 = prog(t, ev.wipeToWave, ev.wipeToWave + t3Dur, EASE_IO);
-  const p4 = prog(t, ev.wipeToResolve, ev.wipeToResolve + t4Dur, EASE_IO);
+  const palDark = ARCHETYPES.obsidianSpotlight;
+  const palPaper = ARCHETYPES.editorialPop;
 
-  // Subtle botanical drift (Uploaded Photo #1 leaf silhouettes in Ivory scenes)
-  const leafDrift = Math.sin(t * 1.1) * 8;
+  // Transition curves tying shots continuously through match-cut geometry
+  const pMatch1 = prog(t, ev.wipeToRig, s2_rig.start + 0.32, EASE_WHIP);
+  const pMatch2 = prog(t, ev.wipeToEditorial, s3_editorial.start + 0.30, EASE_WHIP);
 
-  // Shot 1: Tangled bezier curves draw and gently settle straight
-  const untangleP = prog(t, ev.untangleSnap, ev.untangleSnap + 0.55, EASE_IO);
-
-  // Shot 2: Clean workspace card typewriter & macOS cursor click
-  const promptFull = "Buatkan fitur autentikasi & uji unit";
-  const typedN = Math.min(
-    promptFull.length,
-    Math.max(0, Math.floor(((t - ev.typeStart) / Math.max(0.2, ev.typeClick - ev.typeStart - 0.15)) * promptFull.length)),
+  // Brief anamorphic optical streak spikes synced only to transition impacts
+  const flare1 = Math.sin(clamp01((t - (ev.wipeToRig - 0.08)) / 0.42) * Math.PI);
+  const flare2 = Math.sin(clamp01((t - (ev.wipeToEditorial - 0.08)) / 0.38) * Math.PI);
+  const flareIntensity = Math.max(
+    t >= ev.wipeToRig - 0.08 && t <= ev.wipeToRig + 0.34 ? flare1 * 0.92 : 0,
+    t >= ev.wipeToEditorial - 0.08 && t <= ev.wipeToEditorial + 0.30 ? flare2 * 0.88 : 0,
   );
-  const cursorT = prog(t, ev.cursorMove, ev.typeClick, EASE_IO);
-  const cursorX = 240 + cursorT * 520;
-  const cursorY = 675 - Math.sin(cursorT * Math.PI) * 55 - cursorT * 48;
-  const cursorClick = t >= ev.typeClick - 0.04 && t <= ev.typeClick + 0.16;
-  const promptConfirmed = t >= ev.typeClick + 0.08;
-  const checkDraw = prog(t, ev.typeClick + 0.10, ev.typeClick + 0.45, EASE_OUT);
+  const flareHex = t > ev.wipeToEditorial - 0.2 ? "#FF6A3D" : "#6EA8FF";
 
-  // Shot 4: Photo #2 Flowing Coral & White diagonal wave offset
-  const waveShift = prog(t, s4_wave.start, s5_resolve.start, EASE_OUT);
+  // -------------------------------------------------------------------------
+  // SHOT 1: Spatial Z-Tunnel & Depth-Sandwiched Type Behind Moving Glass
+  // -------------------------------------------------------------------------
+  const showS1 = t <= s2_rig.start + 0.35;
+  const s1CamKeys: Camera3DKey[] = [
+    { t: s1_tunnel.start, x: -32, y: 18, z: 36, yawDeg: -5, zoom: 0.94, focalZ: 240 },
+    { t: 1.25, x: 14, y: -8, z: -15, yawDeg: 2, zoom: 1.01, focalZ: -110 },
+    { t: 2.35, x: 10, y: -4, z: -28, yawDeg: 1, zoom: 1.04, focalZ: -110 },
+    { t: 3.15, x: 0, y: 0, z: -38, yawDeg: 0, zoom: 1.06, focalZ: 130 },
+    { t: ev.wipeToRig, x: 0, y: 0, z: -18, yawDeg: 0, zoom: 1.08, focalZ: 130 },
+    { t: s2_rig.start + 0.32, x: 0, y: 0, z: 240, yawDeg: 6, zoom: 2.35, focalZ: 130 },
+  ];
+  const glassSlideA = (u: number) => -350 + u * 500;
+  const uGlassNow = prog(t, 0.15, 2.75, EASE_SNAP);
+  const uGlassPrev = prog(prevT, 0.15, 2.75, EASE_SNAP);
+  const sheen1 = prog(t, 1.0, 2.45, EASE_IO);
+  const s1FadeOut = 1 - prog(t, ev.wipeToRig + 0.12, s2_rig.start + 0.32, EASE_IO);
+  const heroGlassPushScale = logZoom(1.0, 2.45, pMatch1);
 
-  // ===========================================================================
-  // TRANSITION 1 GEOMETRY (3.28s - 3.92s): Stylus Coral-Navy Iris Portal
-  // ===========================================================================
-  const t1Cx = 580;
-  const t1Cy = 1140;
-  const t1MaxR = 1390;
-  const t1R = p1 * t1MaxR;
+  // -------------------------------------------------------------------------
+  // SHOT 2: Unified R3F 3D Stage + Angled Perspective Optical Glass Rig
+  // -------------------------------------------------------------------------
+  const showS2 = t >= s2_rig.start - 0.05 && t <= s3_editorial.start + 0.32;
+  const s2Enter = prog(t, s2_rig.start, s2_rig.start + 0.42, EASE_SNAP);
+  const s2CamKeys: Camera3DKey[] = [
+    { t: s2_rig.start, x: -24, y: 12, yawDeg: -10, pitchDeg: 4, zoom: 0.88, focalZ: 10 },
+    { t: 5.85, x: 12, y: -4, yawDeg: 6, pitchDeg: -2, zoom: 1.01, focalZ: 10 },
+    { t: ev.rackPull + 0.65, x: 24, y: 8, yawDeg: 10, pitchDeg: 3, zoom: 1.03, focalZ: 240 },
+    { t: ev.wipeToEditorial, x: 10, y: 0, yawDeg: 4, pitchDeg: 0, zoom: 1.05, focalZ: 240 },
+    { t: s3_editorial.start + 0.28, x: 0, y: 0, yawDeg: 0, pitchDeg: 0, zoom: 1.48, focalZ: 240 },
+  ];
+  const sheen2 = prog(t, ev.glintSweep - 0.35, ev.glintSweep + 0.55, EASE_IO);
+  const shutterWaveOffset = (t - s2_rig.start) * 140;
+  const focusSliderPos = prog(t, 4.5, ev.rackPull + 0.65, EASE_IO);
+  const pillExpandScale = logZoom(1.0, 9.5, pMatch2);
+  const pillTravelU = prog(t, s2_rig.start + 0.55, s2_rig.start + 1.55, EASE_SNAP);
+  const pillTravelPrev = prog(prevT, s2_rig.start + 0.55, s2_rig.start + 1.55, EASE_SNAP);
 
-  // ===========================================================================
-  // TRANSITION 2 GEOMETRY (7.08s - 7.72s): Diagonal Triple-Band Shutter (-16 deg)
-  // ===========================================================================
-  const t2CenterY = -320 + p2 * 2600;
-  const t2LeftY = t2CenterY + 170;
-  const t2RightY = t2CenterY - 170;
+  // -------------------------------------------------------------------------
+  // SHOT 3: High-Contrast Editorial Halftone Flip + Interlocking Depth Finale
+  // -------------------------------------------------------------------------
+  const showS3 = t >= s3_editorial.start - 0.02;
+  const s3Reveal = prog(t, s3_editorial.start, s3_editorial.start + 0.45, EASE_SNAP);
+  const s3Slice = prog(t, ev.sliceImpact - 0.35, ev.sliceImpact + 0.45, EASE_SNAP);
+  const s3CamKeys: Camera3DKey[] = [
+    { t: s3_editorial.start, x: 0, y: 24, yawDeg: 4, zoom: 1.15, focalZ: 90 },
+    { t: ev.resolveHold, x: 0, y: 0, yawDeg: 0, zoom: 1.0, focalZ: 90 },
+    { t: tl.duration, x: 0, y: 0, yawDeg: 0, zoom: 1.0, focalZ: 90 },
+  ];
+  const halftoneRot = Math.min(28, (t - s3_editorial.start) * 9.5);
+  const s3CoralFlashOp = 1 - prog(t, s3_editorial.start + 0.04, s3_editorial.start + 0.36, EASE_IO);
 
-  // ===========================================================================
-  // TRANSITION 3 GEOMETRY (10.88s - 11.54s): Photo #2 Flowing Wave Crest Wipe
-  // ===========================================================================
-  const t3BaseY = 2160 - p3 * 2440;
-  const t3LeftY = t3BaseY + 90;
-  const t3RightY = t3BaseY - 90;
-
-  const buildWaveRibbon = (yOffsetTop: number, yOffsetBot: number, phase: number, amp: number) => {
-    const steps = 16;
-    const topPts: string[] = [];
-    const botPts: string[] = [];
-    for (let i = 0; i <= steps; i++) {
-      const u = i / steps;
-      const x = -40 + u * 1160;
-      const seamY = t3LeftY * (1 - u) + t3RightY * u;
-      const waveTop = seamY + yOffsetTop + Math.sin(u * Math.PI * 3 + t * 11 + phase) * amp;
-      const waveBot = seamY + yOffsetBot + Math.sin(u * Math.PI * 3 + t * 11 + phase + 0.7) * (amp * 0.85);
-      topPts.push(`${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${waveTop.toFixed(1)}`);
-      botPts.unshift(`L ${x.toFixed(1)} ${waveBot.toFixed(1)}`);
-    }
-    return `${topPts.join(" ")} ${botPts.join(" ")} Z`;
-  };
-
-  // ===========================================================================
-  // TRANSITION 4 GEOMETRY (14.48s - 15.12s): Marigold & Coral Sun-Bloom Portal
-  // ===========================================================================
-  const t4Cx = 485;
-  const t4Cy = 1015;
-  const t4MaxR = 1340;
-  const t4R = p4 * t4MaxR;
+  // Waveform path for Shot 2 diegetic optical analyzer
+  const wavePath = Array.from({ length: 28 }, (_, idx) => {
+    const px = idx * 21;
+    const amp = 26 + 18 * Math.sin(idx * 0.45 + shutterWaveOffset * 0.045);
+    const py = 54 + Math.sin(idx * 0.72 - shutterWaveOffset * 0.07) * amp;
+    return `${idx === 0 ? "M" : "L"}${px.toFixed(1)},${py.toFixed(1)}`;
+  }).join(" ");
 
   return (
-    <AbsoluteFill style={{ overflow: "hidden", backgroundColor: "#F4F2ED" }}>
-      {/* ===================================================================== */}
-      {/* SCENE 1 (0.0s - 3.92s): Coral Studio Monitor + Untangling Bezier Code */}
-      {/* ===================================================================== */}
-      {p1 < 0.998 && (
-        <AbsoluteFill
-          style={{
-            backgroundColor: "#F4F2ED",
-            transform: `translateY(${(-p1 * 42).toFixed(1)}px) scale(${(1 + p1 * 0.14).toFixed(3)})`,
-            transformOrigin: `${t1Cx}px ${t1Cy}px`,
-          }}
-        >
-          {/* Photo #1 Soft Botanical Leaves Backdrop */}
-          <svg
-            width={1080}
-            height={1920}
-            viewBox="0 0 1080 1920"
-            style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-          >
-            <path
-              d={`M -40 1420 C 90 ${1140 + leafDrift}, 290 ${1180 - leafDrift}, 320 1560 C 180 1660, 20 1620, -40 1420 Z`}
-              fill="#DDE5F7"
-              opacity={0.78}
-            />
-            <path
-              d={`M 1120 1280 C 920 ${1060 - leafDrift}, 740 ${1190 + leafDrift}, 780 1590 C 920 1670, 1060 1540, 1120 1280 Z`}
-              fill="#DDE5F7"
-              opacity={0.72}
-            />
-            <ellipse cx={210} cy={1490 + leafDrift * 0.5} rx={125} ry={210} transform="rotate(-24 210 1490)" fill="#C9D7F5" opacity={0.45} />
-          </svg>
-
-          {/* Clamped Shot 1 3D Monitor (never blinks out before portal finishes) */}
-          <ClampedBlenderFrame minFrame={1} maxFrame={107} />
-
-          {/* Shot 1 Editorial Typography + Untangling Bezier Code Lines */}
-          <div
+    <AbsoluteFill style={{ backgroundColor: showS3 && t >= s3_editorial.start + 0.16 ? palPaper.bg : palDark.bg }}>
+      {/* =================================================================== */}
+      {/* SHOT 1: Depth-Sandwiched Typography Behind Sliding Frosted Glass     */}
+      {/* =================================================================== */}
+      {showS1 && (
+        <AbsoluteFill style={{ opacity: s1FadeOut }}>
+          {/* Calibrated Asymmetric Volumetric Halo on Obsidian Backdrop */}
+          <AbsoluteFill
             style={{
-              position: "absolute",
-              top: 215,
-              left: 82,
-              right: 82,
-              pointerEvents: "none",
+              background:
+                "radial-gradient(62% 48% at 24% 34%, rgba(76, 130, 255, 0.24) 0%, rgba(16, 28, 68, 0.12) 48%, transparent 78%), radial-gradient(56% 42% at 78% 72%, rgba(31, 33, 204, 0.20) 0%, transparent 72%)",
             }}
-          >
-            <div style={{ fontFamily: SANS_FONT, fontSize: 78, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-0.03em", color: "#171654" }}>
-              <CleanWordSlideUp text="Dulu, satu fitur" start={0.04} stagger={0.07} dur={0.40} />
-              <div>
-                <CleanWordSlideUp text="butuh ratusan" start={0.22} stagger={0.07} dur={0.40} />{" "}
-                <span style={{ fontFamily: FRAUNCES_ITALIC_FONT, fontWeight: 600, fontSize: 84, color: "#F27457" }}>
-                  <CleanWordSlideUp text="baris." start={0.42} dur={0.42} />
-                </span>
-              </div>
-            </div>
+          />
 
-            <svg width={916} height={150} viewBox="0 0 916 150" style={{ marginTop: 34, overflow: "visible" }}>
-              {[0, 1, 2].map((i) => {
-                const amp = (1 - untangleP) * (i % 2 === 0 ? 48 : -44);
-                const yBase = 26 + i * 38;
-                const strokeCol = i === 1 ? "#F27457" : "#171654";
-                const lenProg = prog(t, 0.12 + i * 0.08, 0.95 + i * 0.1, EASE_OUT);
-                return (
-                  <path
-                    key={i}
-                    d={`M 0 ${yBase} C 220 ${yBase + amp}, 440 ${yBase - amp}, 680 ${yBase + amp * 0.5} S 820 ${yBase}, 900 ${yBase}`}
-                    fill="none"
-                    stroke={strokeCol}
-                    strokeWidth={5}
-                    strokeLinecap="round"
-                    strokeDasharray={980}
-                    strokeDashoffset={980 * (1 - lenProg)}
-                    opacity={i === 1 ? 0.95 : 0.72}
-                  />
-                );
-              })}
-            </svg>
-          </div>
+          <RackFocusStage keys={s1CamKeys} dofStrength={0.022}>
+            {/* Far Plane: Blueprint Meridian Ring & Fine Grid */}
+            <DepthPlane z={-520} parallax={0.18}>
+              <svg width={1080 * sc} height={1080 * sc} viewBox="0 0 1000 1000" style={{ opacity: 0.22 }}>
+                <circle cx="500" cy="500" r="390" fill="none" stroke="#7EA8FF" strokeWidth="1" strokeDasharray="6 10" />
+                <circle cx="500" cy="500" r="260" fill="none" stroke="#FFFFFF" strokeWidth="0.75" />
+                <line x1="80" y1="500" x2="920" y2="500" stroke="#7EA8FF" strokeWidth="0.75" />
+                <line x1="500" y1="80" x2="500" y2="920" stroke="#7EA8FF" strokeWidth="0.75" />
+              </svg>
+            </DepthPlane>
+
+            {/* Mid-Back Plane: Giant Asymmetrical Type Physically Occluded Behind Frosted Glass */}
+            <DepthPlane x={-16 * sc} y={-22 * sc} z={-110} parallax={0.34}>
+              <KineticIntegratedHeadline
+                start={0.12}
+                fontFamily={SYNE_FONT}
+                italicFontFamily={SERIF_ITALIC_FONT}
+                fontSize={Math.round(124 * sc)}
+                align="left"
+                lines={[
+                  { text: "OPTICAL", color: "#F8FAFC" },
+                  { text: "depth", color: "#7EA8FF", italic: true },
+                  { text: "ENGINE", color: "rgba(248, 250, 252, 0.92)" },
+                ]}
+              />
+            </DepthPlane>
+
+            {/* Hero Mid-Front Plane: Floating Tilted Frosted Acrylic Lens Card (Match-Cut Container) */}
+            <DepthPlane x={0} y={18 * sc} z={130} scale={heroGlassPushScale} rotY={-12 + uGlassNow * 14} rotX={6 - uGlassNow * 4} parallax={0.45}>
+              <OpticalGlassPanel
+                width={Math.round(520 * sc)}
+                height={Math.round(690 * sc)}
+                radius={34}
+                blurPx={24}
+                accentHex="#4C82FF"
+                sheenProgress={sheen1}
+              >
+                <div
+                  style={{
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    padding: Math.round(38 * sc),
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span style={{ fontFamily: MONO_FONT, fontSize: 18 * sc, letterSpacing: "0.14em", color: "#93C5FD" }}>
+                      LENS // 50MM f/2.0
+                    </span>
+                    <div style={{ width: 34, height: 6, borderRadius: 99, backgroundColor: "#4C82FF" }} />
+                  </div>
+
+                  {/* Diegetic Specular Refraction Caption Inside Glass Hardware */}
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <div style={{ fontFamily: SANS_FONT, fontSize: 26 * sc, fontWeight: 700, color: "#F8FAFC", lineHeight: 1.18 }}>
+                      Unified 3D Glass
+                      <br />
+                      <span style={{ color: "#93C5FD", fontWeight: 500 }}>Refractive Z-Space</span>
+                    </div>
+                  </div>
+                </div>
+              </OpticalGlassPanel>
+            </DepthPlane>
+
+            {/* Sliding Secondary Glass Slice Passing Across Front Plane */}
+            <DepthPlane
+              x={glassSlideA(uGlassNow) * sc}
+              y={-210 * sc}
+              z={240}
+              rotY={14}
+              rotZ={-4}
+              parallax={0.55}
+            >
+              <VelocityMotionBlur
+                id="glass-slide"
+                x={glassSlideA(uGlassNow)}
+                prevX={glassSlideA(uGlassPrev)}
+                factor={0.28}
+              >
+                <OpticalGlassPanel
+                  width={Math.round(320 * sc)}
+                  height={Math.round(136 * sc)}
+                  radius={26}
+                  blurPx={18}
+                  tintHex="rgba(76, 130, 255, 0.16)"
+                  accentHex="#93C5FD"
+                  sheenProgress={sheen1}
+                >
+                  <div style={{ padding: "26px 30px", display: "flex", alignItems: "center", gap: 16, height: "100%" }}>
+                    <div style={{ width: 12, height: 12, borderRadius: 99, backgroundColor: "#8ED4FF", boxShadow: "0 0 18px #4C82FF" }} />
+                    <span style={{ fontFamily: SPACE_GROTESK_FONT, fontSize: 24 * sc, fontWeight: 700, color: "#FFFFFF" }}>
+                      f/2.0 RACK FOCUS
+                    </span>
+                  </div>
+                </OpticalGlassPanel>
+              </VelocityMotionBlur>
+            </DepthPlane>
+
+            {/* Extreme Foreground Soft-Focus Light Orb Giving Real Lens Proximity */}
+            <DepthPlane x={240 * sc} y={290 * sc} z={520} parallax={0.85} blurOverride={22}>
+              <div
+                style={{
+                  width: Math.round(230 * sc),
+                  height: Math.round(230 * sc),
+                  borderRadius: "50%",
+                  background: "radial-gradient(circle at 32% 32%, rgba(255,255,255,0.62) 0%, rgba(76,130,255,0.42) 48%, transparent 74%)",
+                  border: "1px solid rgba(255,255,255,0.22)",
+                }}
+              />
+            </DepthPlane>
+          </RackFocusStage>
         </AbsoluteFill>
       )}
 
-      {/* ===================================================================== */}
-      {/* SCENE 2 (3.28s - 7.72s): Botanical Periwinkle Prompt Workspace        */}
-      {/* Revealed inside Transition 1 Iris Portal; exits with Transition 2     */}
-      {/* ===================================================================== */}
-      {p1 > 0.002 && p2 < 0.998 && (
-        <AbsoluteFill
-          style={{
-            backgroundColor: "#DDE5F7",
-            clipPath: p1 < 0.995 ? `circle(${t1R.toFixed(1)}px at ${t1Cx}px ${t1Cy}px)` : undefined,
-          }}
-        >
-          <AbsoluteFill
-            style={{
-              transform: `translate(${(-p2 * 78).toFixed(1)}px, ${((1 - p1) * 90 + p2 * 105).toFixed(1)}px) scale(${(0.86 + 0.14 * p1 - p2 * 0.08).toFixed(3)})`,
-            }}
-          >
-            {/* Clamped Shot 2 3D Blueprint Sheets */}
-            <ClampedBlenderFrame
-              minFrame={108}
-              maxFrame={221}
-              style={{
-                transform: `rotate(${((1 - p1) * -6).toFixed(2)}deg)`,
-              }}
-            />
+      {/* =================================================================== */}
+      {/* SHOT 2: Unified R3F 3D Environment + Angled Optical Hardware Cards   */}
+      {/* =================================================================== */}
+      {showS2 && (
+        <AbsoluteFill style={{ opacity: s2Enter }}>
+          {/* Unified Full-Frame R3F Lighting + Translucent 3D Gyroscope Backdrop */}
+          <AbsoluteFill>
+            <ThreeCanvas width={width} height={height} style={{ width: "100%", height: "100%" }}>
+              <StudioStage3D mode="darkVoid" accentColor="#4C82FF" floorY={-2.3} />
+              <CameraRig3D
+                waypoints={[
+                  { t: s2_rig.start, pos: [-2.8, 0.9, 6.4], look: [0, 0, 0], fov: 40, rollDeg: -3 },
+                  { t: 5.8, pos: [1.8, 0.55, 5.9], look: [0.1, 0.1, 0], fov: 38, rollDeg: 2 },
+                  { t: s3_editorial.start, pos: [2.8, 0.9, 4.9], look: [0.2, 0, 0], fov: 36, rollDeg: 0 },
+                ]}
+              />
+              <OrbitingGyroMesh localT={Math.max(0, t - s2_rig.start)} />
+            </ThreeCanvas>
+          </AbsoluteFill>
 
-            {/* Shot 2 Typography + White Prompt Card + Interactive Cursor */}
-            <div
-              style={{
-                position: "absolute",
-                top: 215,
-                left: 82,
-                right: 82,
-                pointerEvents: "none",
-              }}
+          {/* Foreground 3D Optical Glass Telemetry Stack Sharing Exact Stage */}
+          <RackFocusStage keys={s2CamKeys} dofStrength={0.024}>
+            <DepthPlane
+              x={isWide ? -70 : -20}
+              y={isWide ? 0 : -40}
+              z={10}
+              rotY={-14 + prog(t, s2_rig.start, ev.wipeToEditorial, EASE_IO) * 26}
+              rotX={6}
+              parallax={0.35}
             >
-              <div style={{ fontFamily: SANS_FONT, fontSize: 74, fontWeight: 800, lineHeight: 1.06, letterSpacing: "-0.03em", color: "#171654", marginBottom: 42 }}>
-                <CleanWordSlideUp text="Kini cukup" start={s2_prompt.start + 0.04} stagger={0.07} dur={0.38} />
-                <div>
-                  <CleanWordSlideUp text="arahkan" start={s2_prompt.start + 0.18} stagger={0.07} dur={0.38} />{" "}
-                  <span style={{ fontFamily: FRAUNCES_ITALIC_FONT, fontWeight: 600, fontSize: 82, color: "#3754E6" }}>
-                    <CleanWordSlideUp text="satu ide." start={s2_prompt.start + 0.32} dur={0.40} />
-                  </span>
-                </div>
-              </div>
-
-              <div
-                style={{
-                  backgroundColor: "#FFFFFF",
-                  borderRadius: 24,
-                  padding: "30px 32px",
-                  border: "1.5px solid rgba(23, 22, 84, 0.12)",
-                  boxShadow: "0 20px 50px rgba(23, 22, 84, 0.08)",
-                  transform: `translateY(${((1 - prog(t, s2_prompt.start + 0.1, s2_prompt.start + 0.55, EASE_OUT)) * 28).toFixed(1)}px)`,
-                }}
+              <OpticalGlassPanel
+                width={Math.round((isWide ? 760 : 740) * sc)}
+                height={Math.round((isWide ? 470 : 590) * sc)}
+                radius={34}
+                blurPx={26}
+                tintHex="rgba(10, 16, 30, 0.66)"
+                accentHex="#4C82FF"
+                sheenProgress={sheen2}
               >
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18 }}>
-                  <div style={{ fontFamily: SANS_FONT, fontSize: 28, fontWeight: 500, color: "#171654", lineHeight: 1.35 }}>
-                    {promptFull.slice(0, typedN)}
-                    {!promptConfirmed && (
-                      <span style={{ display: "inline-block", width: 3, height: 28, marginLeft: 5, verticalAlign: "middle", backgroundColor: "#F27457", opacity: Math.floor(frame / 10) % 2 === 0 ? 1 : 0.15 }} />
-                    )}
+                <div
+                  style={{
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    padding: Math.round(42 * sc),
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+                    <div>
+                      <div style={{ fontFamily: MONO_FONT, fontSize: 18 * sc, color: "#7EA8FF", letterSpacing: "0.14em" }}>
+                        SHUTTER // 180 DEG
+                      </div>
+                      <div style={{ fontFamily: SYNE_FONT, fontSize: 54 * sc, color: "#FFFFFF", lineHeight: 1.0, marginTop: 8 }}>
+                        Velocity Blur
+                      </div>
+                    </div>
+                    <div style={{ fontFamily: MONO_FONT, fontSize: 28 * sc, fontWeight: 700, color: "#8ED4FF" }}>
+                      {Math.round(focusSliderPos * 100)}%
+                    </div>
                   </div>
 
+                  {/* Diegetic Optical Caustic Waveform Graph */}
+                  <div style={{ padding: "14px 0" }}>
+                    <svg width="100%" height={116 * sc} viewBox="0 0 580 116">
+                      <line x1="0" y1="58" x2="580" y2="58" stroke="rgba(255,255,255,0.14)" strokeWidth="1" strokeDasharray="4 8" />
+                      <path d={wavePath} fill="none" stroke="#4C82FF" strokeWidth="6" strokeLinecap="round" opacity="0.32" />
+                      <path d={wavePath} fill="none" stroke="#A5CCFF" strokeWidth="2.5" strokeLinecap="round" />
+                    </svg>
+                  </div>
+
+                  {/* Diegetic Rack-Focus Slider Track */}
+                  <div>
+                    <div
+                      style={{
+                        height: 10,
+                        borderRadius: 99,
+                        backgroundColor: "rgba(255,255,255,0.12)",
+                        position: "relative",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${(18 + focusSliderPos * 76).toFixed(1)}%`,
+                          height: "100%",
+                          borderRadius: 99,
+                          background: "linear-gradient(90deg, #4C82FF 0%, #8ED4FF 100%)",
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </OpticalGlassPanel>
+            </DepthPlane>
+
+            {/* Foreground Floating Pill That Expands Into Shot 3 Contrast Flip */}
+            <DepthPlane
+              x={((-120 + pillTravelU * 260) * sc)}
+              y={(225 - pillTravelU * 35) * sc}
+              z={240}
+              scale={pillExpandScale}
+              rotZ={-5 + pillTravelU * 5}
+              parallax={0.62}
+            >
+              <VelocityMotionBlur
+                id="pill-whip"
+                x={pillTravelU * 260}
+                prevX={pillTravelPrev * 260}
+                factor={0.32}
+              >
+                <OpticalGlassPanel
+                  width={Math.round(420 * sc)}
+                  height={Math.round(132 * sc)}
+                  radius={999}
+                  blurPx={14}
+                  tintHex={pMatch2 > 0.15 ? "#FF4F1A" : "rgba(255, 79, 26, 0.90)"}
+                  accentHex="#FFFFFF"
+                  sheenProgress={sheen2}
+                >
                   <div
                     style={{
-                      width: 54,
-                      height: 54,
-                      borderRadius: "50%",
-                      backgroundColor: promptConfirmed ? "#7FE3D3" : "#3754E6",
+                      height: "100%",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      flexShrink: 0,
-                      transform: `scale(${cursorClick ? 0.90 : 1})`,
+                      gap: 16,
+                      padding: "0 34px",
+                      opacity: Math.max(0, 1 - pMatch2 * 2.4),
                     }}
                   >
-                    {promptConfirmed ? (
-                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-                        <path
-                          d="M5 12.5 L10 17.5 L19 7"
-                          stroke="#171654"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeDasharray={30}
-                          strokeDashoffset={30 * (1 - checkDraw)}
-                        />
-                      </svg>
-                    ) : (
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                        <path d="M5 12H19M13 6L19 12L13 18" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    )}
+                    <span style={{ fontFamily: SPACE_GROTESK_FONT, fontSize: 28 * sc, fontWeight: 700, color: "#FFFFFF" }}>
+                      MATCH-CUT SHIFT
+                    </span>
                   </div>
-                </div>
-              </div>
-
-              {t >= ev.cursorMove - 0.15 && (
-                <InteractiveCursor x={cursorX - 82} y={cursorY - 215} clicking={cursorClick} palette={pal} />
-              )}
-            </div>
-          </AbsoluteFill>
+                </OpticalGlassPanel>
+              </VelocityMotionBlur>
+            </DepthPlane>
+          </RackFocusStage>
         </AbsoluteFill>
       )}
 
-      {/* ===================================================================== */}
-      {/* SCENE 3 (7.08s - 11.54s): Modular 4-Stage Architectural Tower         */}
-      {/* Revealed by Transition 2 Diagonal Shutter; lifted by Transition 3 Wave*/}
-      {/* ===================================================================== */}
-      {p2 > 0.002 && p3 < 0.998 && (
-        <AbsoluteFill
-          style={{
-            backgroundColor: "#F6F2EC",
-            clipPath:
-              p2 < 0.995
-                ? `polygon(0px 0px, 1080px 0px, 1080px ${t2RightY.toFixed(1)}px, 0px ${t2LeftY.toFixed(1)}px)`
-                : undefined,
-          }}
-        >
-          <AbsoluteFill
-            style={{
-              transform: `translateY(${((1 - p2) * -85 - p3 * 135).toFixed(1)}px) scale(${(0.88 + 0.12 * p2 - p3 * 0.10).toFixed(3)})`,
-            }}
-          >
-            {/* Clamped Shot 3 3D Architectural Tower (soft top mask hides blocks queued above y=500 before drop) */}
-            <ClampedBlenderFrame
-              minFrame={222}
-              maxFrame={335}
-              style={{
-                WebkitMaskImage: "linear-gradient(to bottom, transparent 0px, transparent 500px, black 610px)",
-                maskImage: "linear-gradient(to bottom, transparent 0px, transparent 500px, black 610px)",
-              }}
-            />
+      {/* =================================================================== */}
+      {/* SHOT 3: Editorial Paper Polarity Flip + Interlocked Spatial Slice    */}
+      {/* =================================================================== */}
+      {showS3 && (
+        <AbsoluteFill style={{ backgroundColor: palPaper.bg, opacity: clamp01(s3Reveal * 3.0) }}>
+          <RackFocusStage keys={s3CamKeys} dofStrength={0.018}>
+            {/* Subtle Swiss Halftone Radial Architecture (Back Plane) */}
+            <DepthPlane x={isWide ? 240 : 120} y={-90 * sc} z={-180} rotZ={halftoneRot} parallax={0.18}>
+              <svg width={760 * sc} height={760 * sc} viewBox="0 0 600 600" style={{ opacity: 0.24 }}>
+                <defs>
+                  <pattern id="halftone-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+                    <circle cx="11" cy="11" r="3.6" fill={palPaper.ink} />
+                  </pattern>
+                </defs>
+                <circle cx="300" cy="300" r="270" fill="url(#halftone-dots)" />
+                <circle cx="300" cy="300" r="286" fill="none" stroke={palPaper.accent} strokeWidth="3.5" strokeDasharray="16 14" />
+              </svg>
+            </DepthPlane>
 
-            {/* Shot 3 Typography + Linear Node Connector Trace */}
-            <div
-              style={{
-                position: "absolute",
-                top: 215,
-                left: 82,
-                right: 82,
-                pointerEvents: "none",
-              }}
+            {/* Layer 1 (-20): Heavy Geometric Sans Anchored Cleanly Inside Safe Frame */}
+            <DepthPlane x={-26 * sc} y={-190 * sc} z={-20} parallax={0.28}>
+              <KineticIntegratedHeadline
+                start={s3_editorial.start + 0.08}
+                fontFamily={SYNE_FONT}
+                fontSize={Math.round((isWide ? 96 : 88) * sc)}
+                align="left"
+                lines={[{ text: "COMPOSE", color: palPaper.ink }]}
+              />
+            </DepthPlane>
+
+            {/* Layer 2 (+90): Sculpted Angled Coral Ribbon Physically Intersecting Layers */}
+            <DepthPlane
+              x={(-85 + s3Slice * 95) * sc}
+              y={(-26 * sc)}
+              z={90}
+              rotZ={-6.0}
+              parallax={0.44}
             >
-              <div style={{ fontFamily: SANS_FONT, fontSize: 72, fontWeight: 800, lineHeight: 1.06, letterSpacing: "-0.03em", color: "#1B1B1F", marginBottom: 42 }}>
-                <CleanWordSlideUp text="Agent menyusun," start={s3_assembly.start + 0.05} stagger={0.07} dur={0.38} />
-                <div>
-                  <CleanWordSlideUp text="menguji, lalu" start={s3_assembly.start + 0.20} stagger={0.07} dur={0.38} />{" "}
-                  <span style={{ fontFamily: FRAUNCES_ITALIC_FONT, fontWeight: 600, fontSize: 80, color: "#3754E6" }}>
-                    <CleanWordSlideUp text="merapikan." start={s3_assembly.start + 0.36} dur={0.40} />
-                  </span>
-                </div>
-              </div>
-
-              <div style={{ position: "relative", paddingTop: 12 }}>
-                <svg width={916} height={34} viewBox="0 0 916 34" style={{ display: "block", marginBottom: 14 }}>
-                  <line x1={38} y1={17} x2={878} y2={17} stroke="rgba(27,27,31,0.14)" strokeWidth={3} strokeLinecap="round" />
-                  <line
-                    x1={38}
-                    y1={17}
-                    x2={38 + 840 * prog(t, ev.block1, ev.block4 + 0.35, EASE_OUT)}
-                    y2={17}
-                    stroke="#3754E6"
-                    strokeWidth={3.5}
-                    strokeLinecap="round"
-                  />
-                  {[
-                    { x: 38, at: ev.block1, fill: "#FFFFFF", stroke: "#1B1B1F" },
-                    { x: 318, at: ev.block2, fill: "#7FE3D3", stroke: "#1B1B1F" },
-                    { x: 598, at: ev.block3, fill: "#3754E6", stroke: "#3754E6" },
-                    { x: 878, at: ev.block4, fill: "#F27457", stroke: "#F27457" },
-                  ].map((dot, idx) => {
-                    const s = spring({ frame: frame - Math.round(dot.at * fps), fps, config: { damping: 14, stiffness: 180, mass: 0.7 } });
-                    return (
-                      <circle
-                        key={idx}
-                        cx={dot.x}
-                        cy={17}
-                        r={interpolate(s, [0, 1], [0, 12])}
-                        fill={dot.fill}
-                        stroke={dot.stroke}
-                        strokeWidth={3}
-                      />
-                    );
-                  })}
-                </svg>
-
-                <div style={{ display: "flex", justifyContent: "space-between", fontFamily: SANS_FONT, fontSize: 22, fontWeight: 700, color: "#1B1B1F" }}>
-                  {[
-                    { label: "Rancang", at: ev.block1 },
-                    { label: "Bangun", at: ev.block2 },
-                    { label: "Uji", at: ev.block3 },
-                    { label: "Rilis", at: ev.block4 },
-                  ].map((item) => {
-                    const p = prog(t, item.at, item.at + 0.32, EASE_OUT);
-                    return (
-                      <span key={item.label} style={{ opacity: p, transform: `translateY(${((1 - p) * 10).toFixed(1)}px)` }}>
-                        {item.label}
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </AbsoluteFill>
-        </AbsoluteFill>
-      )}
-
-      {/* ===================================================================== */}
-      {/* SCENE 4 (10.88s - 15.12s): Deep Royal Navy & Flowing White/Coral Wave */}
-      {/* Surges up with Transition 3 Wave Crest; blooms into Transition 4 Sun  */}
-      {/* ===================================================================== */}
-      {p3 > 0.002 && p4 < 0.998 && (
-        <AbsoluteFill
-          style={{
-            backgroundColor: "#171654",
-            clipPath:
-              p3 < 0.995
-                ? `polygon(0px ${t3LeftY.toFixed(1)}px, 1080px ${t3RightY.toFixed(1)}px, 1080px 1920px, 0px 1920px)`
-                : undefined,
-          }}
-        >
-          <AbsoluteFill
-            style={{
-              transform: `translate(${((1 - p3) * -85).toFixed(1)}px, ${((1 - p3) * 125).toFixed(1)}px) scale(${(0.88 + 0.12 * p3 - p4 * 0.10).toFixed(3)}) rotate(${(p4 * 4.5).toFixed(2)}deg)`,
-            }}
-          >
-            {/* Photo #2 Dynamic White & Coral Sweeping Wave Band */}
-            <svg
-              width={1080}
-              height={1920}
-              viewBox="0 0 1080 1920"
-              style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-            >
-              <path
-                d={`M -120 ${1680 - waveShift * 140} C 260 ${1520 - waveShift * 90}, 420 ${1180 + waveShift * 60}, 1180 ${940 - waveShift * 110} L 1180 ${1150 - waveShift * 110} C 520 ${1360 + waveShift * 50}, 320 ${1690 - waveShift * 70}, -120 ${1860 - waveShift * 130} Z`}
-                fill="#FFFFFF"
-              />
-              <polygon
-                points={`${160 + waveShift * 75},${1220 - waveShift * 40} ${290 + waveShift * 75},${1170 - waveShift * 40} ${245 + waveShift * 75},${1295 - waveShift * 40}`}
-                fill="#F27457"
-              />
-              <polygon
-                points={`${770 - waveShift * 55},${1470 - waveShift * 35} ${920 - waveShift * 55},${1400 - waveShift * 35} ${865 - waveShift * 55},${1550 - waveShift * 35}`}
-                fill="#F27457"
-              />
-              <path
-                d="M 80 1120 Q 210 1060 320 1130 T 560 1100"
-                fill="none"
-                stroke="#7FE3D3"
-                strokeWidth={7}
-                strokeLinecap="round"
-                opacity={0.75}
-              />
-            </svg>
-
-            {/* Clamped Shot 4 3D Wave Discs */}
-            <ClampedBlenderFrame minFrame={336} maxFrame={443} />
-
-            {/* Shot 4 Typography */}
-            <div
-              style={{
-                position: "absolute",
-                top: 230,
-                left: 82,
-                right: 82,
-                pointerEvents: "none",
-              }}
-            >
-              <div style={{ fontFamily: SANS_FONT, fontSize: 78, fontWeight: 800, lineHeight: 1.04, letterSpacing: "-0.03em", color: "#FFFFFF" }}>
-                <CleanWordSlideUp text="Bukan digantikan," start={s4_wave.start + 0.06} stagger={0.07} dur={0.40} />
-                <div>
-                  <CleanWordSlideUp text="peranmu" start={s4_wave.start + 0.24} stagger={0.07} dur={0.40} />{" "}
-                  <span style={{ fontFamily: FRAUNCES_ITALIC_FONT, fontWeight: 600, fontSize: 88, color: "#F27457" }}>
-                    <CleanWordSlideUp text="bertumbuh." start={s4_wave.start + 0.40} dur={0.42} />
-                  </span>
-                </div>
-              </div>
-            </div>
-          </AbsoluteFill>
-        </AbsoluteFill>
-      )}
-
-      {/* ===================================================================== */}
-      {/* SCENE 5 (14.48s - 18.0s): Calm Warm Ivory Architect Resolve           */}
-      {/* Revealed inside Transition 4 Marigold & Coral Botanical Sun-Bloom     */}
-      {/* ===================================================================== */}
-      {p4 > 0.002 && (
-        <AbsoluteFill
-          style={{
-            backgroundColor: "#F4F2ED",
-            clipPath: p4 < 0.995 ? `circle(${t4R.toFixed(1)}px at ${t4Cx}px ${t4Cy}px)` : undefined,
-          }}
-        >
-          <AbsoluteFill
-            style={{
-              transform: `translateY(${((1 - p4) * 85).toFixed(1)}px) scale(${(0.88 + 0.12 * p4).toFixed(3)})`,
-            }}
-          >
-            {/* Photo #1 Soft Botanical Leaves Backdrop */}
-            <svg
-              width={1080}
-              height={1920}
-              viewBox="0 0 1080 1920"
-              style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-            >
-              <path
-                d={`M -40 1420 C 90 ${1140 + leafDrift}, 290 ${1180 - leafDrift}, 320 1560 C 180 1660, 20 1620, -40 1420 Z`}
-                fill="#DDE5F7"
-                opacity={0.78}
-              />
-              <path
-                d={`M 1120 1280 C 920 ${1060 - leafDrift}, 740 ${1190 + leafDrift}, 780 1590 C 920 1670, 1060 1540, 1120 1280 Z`}
-                fill="#DDE5F7"
-                opacity={0.72}
-              />
-              <ellipse cx={210} cy={1490 + leafDrift * 0.5} rx={125} ry={210} transform="rotate(-24 210 1490)" fill="#C9D7F5" opacity={0.45} />
-            </svg>
-
-            {/* Clamped Shot 5 3D Architectural Tower Resolve */}
-            <ClampedBlenderFrame minFrame={444} maxFrame={540} />
-
-            {/* Shot 5 Calm Resolve Typography */}
-            <div
-              style={{
-                position: "absolute",
-                top: 245,
-                left: 82,
-                right: 82,
-                textAlign: "center",
-                pointerEvents: "none",
-              }}
-            >
-              <div style={{ fontFamily: SANS_FONT, fontSize: 78, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-0.03em", color: "#171654" }}>
-                <CleanWordSlideUp text="Programmer menjadi" start={ev.resolveHold} stagger={0.07} dur={0.40} style={{ justifyContent: "center" }} />
-                <div style={{ fontFamily: FRAUNCES_ITALIC_FONT, fontWeight: 600, fontSize: 90, color: "#F27457", marginTop: 4 }}>
-                  <CleanWordSlideUp text="arsitek sistem." start={ev.resolveHold + 0.22} stagger={0.07} dur={0.42} style={{ justifyContent: "center" }} />
-                </div>
-              </div>
-
-              <div
-                style={{
-                  marginTop: 28,
-                  fontFamily: MONO_FONT,
-                  fontSize: 21,
-                  fontWeight: 500,
-                  letterSpacing: "0.02em",
-                  color: "#5B618A",
-                  opacity: prog(t, ev.resolveHold + 0.52, ev.resolveHold + 0.92, EASE_OUT),
-                  transform: `translateY(${((1 - prog(t, ev.resolveHold + 0.52, ev.resolveHold + 0.92, EASE_OUT)) * 12).toFixed(1)}px)`,
-                }}
+              <OpticalGlassPanel
+                width={Math.round((isWide ? 680 : 690) * sc)}
+                height={Math.round(138 * sc)}
+                radius={28}
+                dark={false}
+                blurPx={12}
+                tintHex="rgba(255, 79, 26, 0.95)"
+                accentHex="#FFFFFF"
+                sheenProgress={prog(t, ev.sliceImpact, ev.sliceImpact + 0.85, EASE_IO)}
               >
-                Manusia merancang. Agent mengeksekusi.
-              </div>
-            </div>
-          </AbsoluteFill>
+                <div
+                  style={{
+                    height: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 28,
+                    padding: "0 42px",
+                  }}
+                >
+                  <span style={{ fontFamily: SERIF_ITALIC_FONT, fontSize: 64 * sc, color: "#FFFFFF", lineHeight: 1 }}>
+                    inside
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: MONO_FONT,
+                      fontSize: 18 * sc,
+                      color: "#FFFFFF",
+                      letterSpacing: "0.14em",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    SAME CAMERA // OPTICS
+                  </span>
+                </div>
+              </OpticalGlassPanel>
+            </DepthPlane>
+
+            {/* Layer 3 (+175): Foreground High-Contrast Display Wordmark Overlapping Below */}
+            <DepthPlane x={56 * sc} y={180 * sc} z={175} parallax={0.56}>
+              <KineticIntegratedHeadline
+                start={s3_editorial.start + 0.24}
+                fontFamily={SPACE_GROTESK_FONT}
+                italicFontFamily={FRAUNCES_ITALIC_FONT}
+                fontSize={Math.round((isWide ? 116 : 122) * sc)}
+                align="right"
+                lines={[
+                  { text: "real depth", color: palPaper.ink, italic: true },
+                  { text: "PRO VFX", color: palPaper.accent },
+                ]}
+              />
+            </DepthPlane>
+          </RackFocusStage>
+
+          {/* Residual Warm Flash From Match-Cut Settling Smoothly */}
+          {s3CoralFlashOp > 0.01 && (
+            <AbsoluteFill style={{ backgroundColor: "#FF4F1A", opacity: s3CoralFlashOp * 0.82, pointerEvents: "none" }} />
+          )}
         </AbsoluteFill>
       )}
 
-      {/* ===================================================================== */}
-      {/* FOREGROUND EDITORIAL TRANSITION OVERLAYS (zIndex 45, above 3D & type) */}
-      {/* Every scene handoff has a distinct, crafted geometric motion graphic  */}
-      {/* ===================================================================== */}
-
-      {/* TRANSITION 1 OVERLAY (3.28s - 3.92s): Stylus Coral-Navy Iris Portal */}
-      {p1 > 0.005 && p1 < 0.995 && (
-        <svg
-          width={1080}
-          height={1920}
-          viewBox="0 0 1080 1920"
-          style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 45 }}
-        >
-          <circle cx={t1Cx} cy={t1Cy} r={Math.max(0, t1R + 44)} fill="none" stroke="#F27457" strokeWidth={56} />
-          <circle cx={t1Cx} cy={t1Cy} r={Math.max(0, t1R)} fill="none" stroke="#171654" strokeWidth={38} />
-          <circle cx={t1Cx} cy={t1Cy} r={Math.max(0, t1R - 30)} fill="none" stroke="#7FE3D3" strokeWidth={22} />
-          {Array.from({ length: 8 }).map((_, idx) => {
-            const ang = (idx * 45 + p1 * 140) * (Math.PI / 180);
-            const orbitR = t1R + 18;
-            const ox = t1Cx + Math.cos(ang) * orbitR;
-            const oy = t1Cy + Math.sin(ang) * orbitR;
-            return (
-              <circle
-                key={idx}
-                cx={ox.toFixed(1)}
-                cy={oy.toFixed(1)}
-                r={idx % 2 === 0 ? 18 : 12}
-                fill={idx % 2 === 0 ? "#F5A638" : "#FFFFFF"}
-                stroke="#171654"
-                strokeWidth={4}
-              />
-            );
-          })}
-        </svg>
-      )}
-
-      {/* TRANSITION 2 OVERLAY (7.08s - 7.72s): Diagonal Triple-Band Shutter */}
-      {p2 > 0.005 && p2 < 0.995 && (
-        <svg
-          width={1080}
-          height={1920}
-          viewBox="0 0 1080 1920"
-          style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 45 }}
-        >
-          {/* Leading Cobalt Diagonal Band */}
-          <polygon
-            points={`0,${(t2LeftY + 32).toFixed(1)} 1080,${(t2RightY + 32).toFixed(1)} 1080,${(t2RightY + 115).toFixed(1)} 0,${(t2LeftY + 115).toFixed(1)}`}
-            fill="#3754E6"
-          />
-          {/* Center Aqua-Mint Diagonal Band covering the exact polygon cut */}
-          <polygon
-            points={`0,${(t2LeftY - 36).toFixed(1)} 1080,${(t2RightY - 36).toFixed(1)} 1080,${(t2RightY + 34).toFixed(1)} 0,${(t2LeftY + 34).toFixed(1)}`}
-            fill="#7FE3D3"
-          />
-          {/* Trailing Coral Terracotta Diagonal Band */}
-          <polygon
-            points={`0,${(t2LeftY - 102).toFixed(1)} 1080,${(t2RightY - 102).toFixed(1)} 1080,${(t2RightY - 34).toFixed(1)} 0,${(t2LeftY - 34).toFixed(1)}`}
-            fill="#F27457"
-          />
-          {/* Crisp Royal Navy Architectural Divider Rules & Sliding Diamonds */}
-          <line x1={0} y1={t2LeftY + 33} x2={1080} y2={t2RightY + 33} stroke="#171654" strokeWidth={6} />
-          <line x1={0} y1={t2LeftY - 35} x2={1080} y2={t2RightY - 35} stroke="#171654" strokeWidth={6} />
-          {[0.18, 0.42, 0.66, 0.86].map((u, idx) => {
-            const dx = u * 1080;
-            const dy = t2LeftY * (1 - u) + t2RightY * u;
-            return (
-              <rect
-                key={idx}
-                x={dx - 16}
-                y={dy - 16}
-                width={32}
-                height={32}
-                rx={8}
-                transform={`rotate(${(-16 + p2 * 90).toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)})`}
-                fill={idx % 2 === 0 ? "#FFFFFF" : "#F5A638"}
-                stroke="#171654"
-                strokeWidth={4}
-              />
-            );
-          })}
-        </svg>
-      )}
-
-      {/* TRANSITION 3 OVERLAY (10.88s - 11.54s): Photo #2 Flowing Wave Crest Wipe */}
-      {p3 > 0.005 && p3 < 0.995 && (
-        <svg
-          width={1080}
-          height={1920}
-          viewBox="0 0 1080 1920"
-          style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 45 }}
-        >
-          {/* Upper Coral Wave Crest */}
-          <path d={buildWaveRibbon(-115, 20, 0.0, 34)} fill="#F27457" />
-          {/* Middle Crisp White Wave Foam Band straddling the cut */}
-          <path d={buildWaveRibbon(-35, 95, 1.1, 30)} fill="#FFFFFF" />
-          {/* Lower Pastel Aqua-Mint Ribbon Curl */}
-          <path d={buildWaveRibbon(45, 130, 2.2, 24)} fill="#7FE3D3" />
-          {/* Surfing Marigold & Navy Geometric Accents matching Uploaded Photo #2 */}
-          {[0.22, 0.52, 0.80].map((u, idx) => {
-            const wx = u * 1080;
-            const wy = t3LeftY * (1 - u) + t3RightY * u - 15 + Math.sin(u * 5 + p3 * 8) * 26;
-            return (
-              <circle
-                key={idx}
-                cx={wx.toFixed(1)}
-                cy={wy.toFixed(1)}
-                r={idx === 1 ? 26 : 19}
-                fill={idx === 1 ? "#F5A638" : "#171654"}
-                stroke="#FFFFFF"
-                strokeWidth={5}
-              />
-            );
-          })}
-        </svg>
-      )}
-
-      {/* TRANSITION 4 OVERLAY (14.48s - 15.12s): Marigold & Coral Sun-Bloom Ring */}
-      {p4 > 0.005 && p4 < 0.995 && (
-        <svg
-          width={1080}
-          height={1920}
-          viewBox="0 0 1080 1920"
-          style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 45 }}
-        >
-          <circle cx={t4Cx} cy={t4Cy} r={Math.max(0, t4R + 46)} fill="none" stroke="#F5A638" strokeWidth={54} />
-          <circle cx={t4Cx} cy={t4Cy} r={Math.max(0, t4R)} fill="none" stroke="#F27457" strokeWidth={42} />
-          <circle cx={t4Cx} cy={t4Cy} r={Math.max(0, t4R - 34)} fill="none" stroke="#DDE5F7" strokeWidth={28} />
-          {Array.from({ length: 12 }).map((_, idx) => {
-            const ang = (idx * 30 - p4 * 90) * (Math.PI / 180);
-            const pr = t4R + 22;
-            const px = t4Cx + Math.cos(ang) * pr;
-            const py = t4Cy + Math.sin(ang) * pr;
-            return (
-              <circle
-                key={idx}
-                cx={px.toFixed(1)}
-                cy={py.toFixed(1)}
-                r={idx % 2 === 0 ? 20 : 14}
-                fill={idx % 2 === 0 ? "#7FE3D3" : "#FFFFFF"}
-                stroke="#171654"
-                strokeWidth={3.5}
-              />
-            );
-          })}
-        </svg>
-      )}
+      {/* Cinema Optical Finishing Pass: Anamorphic Streaks + Falloff + Dynamic Grain */}
+      <CinemaPostGrade
+        dark={!showS3 || t < s3_editorial.start + 0.16}
+        flareIntensity={flareIntensity}
+        flareHex={flareHex}
+        grainOpacity={0.032}
+      />
     </AbsoluteFill>
   );
 };

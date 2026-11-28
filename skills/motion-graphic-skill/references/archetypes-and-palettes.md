@@ -17,6 +17,14 @@ Every professional motion graphic obeys two strict rules (`iart-ai/color-motion`
 | `highEnergyCoralDark` | `#0B121F` | `#FF5A1F` | `#161E2E` | `#F5EFE6` | `#8F9BB0` | `#FF5A1F` | Dark editorial hype (`explainer-high-energy`). Midnight navy-ink, matte cream-to-coral 3D height ramps, zero neon glow soup |
 | `draftingStudio` | `#E9E7E2` / `#D3CCBD` | `#272018` | `#FFFFFF` / `#F5F2EC` | `#181615` | `#5E5852` | `#C9674F` | Tactile paper/collage explainers, horizontal whip-pans, highlighter sweeps, and cursor UI morphs |
 | `obsidianSpotlight` | `#090D16` | `#1F21CC` | `rgba(248,250,252,0.06)` | `#F8FAFC` | `#94A3B8` | `#4C82FF` | Photoreal hardware commercial mode (`Engine A1`) paired strictly with restrained overhead spotlight and hairline callouts |
+| `acidLimeBloom` | `#081107` | `#FF7CE5` | `#111E10` | `#F4F7EE` | `#A5BA9A` | `#B8F85B` | **Meshy-Style Atmospheric Bloom.** Dark forest canvas with vibrant chartreuse radial bloom, fine film grain, and hard magenta-stripe flip |
+| `aubergineHorizon` | `#0B0614` | `#1D1030` | `#160F24` | `#F7F4FF` | `#B0A4C8` | `#C855F7` (`#FF8E6E` glow) | **n8n Workflow Horizon.** Deep aubergine canvas anchored by bottom violet-to-peach radial glow and luminous dark-glass node cards |
+| `mintGridTech` | `#A4F0D3` | `#0E111B` | `#FFFFFF` | `#0E111B` | `#38504A` | `#0EA5E9` (`#2EC4A0` gradient) | **Technical Diagram Grid.** Bright mint-teal gradient overlaid with crisp graph paper texture for stacked diagrams and capability pills |
+| `coralRoseEditorial` | `#F4979C` | `#14121C` | `#FFFFFF` | `#14121C` | `#584D56` | `#E11D48` | **Richo Code Audit.** Warm coral-rose radial backdrop behind crisp white macOS code windows and high-contrast crimson callout pills |
+| `appleCrispStudio` | `#FFFFFF` | `#0B0B10` | `#F5F5F7` | `#0B0B10` | `#5E5E68` | `#FF6A3D` | **Rork Max Rapid Multi-Device.** Pure `#FFFFFF` high-contrast studio canvas for 1-word typographic punches, device mockups, and Bento grids |
+
+> [!TIP]
+> **Hard Polarity Shocks (`v3.0`):** Pair atmospheric dark beats (`acidLimeBloom`, `aubergineHorizon`) with crisp bright cuts (`coralRoseEditorial`, `mintGridTech`, `appleCrispStudio`) directly on rhythmic beat transitions to reset visual attention instantly.
 
 ---
 
@@ -43,10 +51,10 @@ Keep maximum `2-3` font families per piece:
 
 ## 4. Contrast, Restraint & Safe Area Locks
 - **WCAG Contrast:** Maintain `>= 4.5:1` for body/labels and `>= 3:1` for large headlines across every background color flip (`Cream <-> Indigo <-> Vermilion`).
-- **9:16 Safe Zone (`1080x1920`):** Keep critical hooks, hero subjects, cards, and captions inside center **`900x1400`**:
-  - Top clear `>= 150px` (leave top clean; NO persistent progress/loading bars)
-  - Sides clear `>= 72px` (leave extra breathing room right edge `>= 100px` for UI rails on heavy card layouts)
-  - Bottom clear `>= 260px` (`bottom: 265px+` for synced bottom labels/CTA buttons so TikTok/Shorts/Reels overlays never cover text).
+- **16:9 Widescreen Safe Zone (`1920x1080`, Default Product Launch):** Keep critical display type and hardware edges inside center **`1680x920`**:
+  - Left/Right margin `>= 120px` (enables spacious 45%/55% asymmetric splits like giant display text left + rotating 3D or hardware right)
+  - Top/Bottom margin `>= 80px` (full-canvas workflows extend to clean rounded viewport insets).
+- **9:16 Safe Zone (`1080x1920`, Vertical Shorts Only):** Keep critical hooks, hero subjects, cards, and captions inside center **`900x1400`** (`top >= 150px`, `side >= 72px`, `bottom >= 260px`).
 - **No Unsolicited AI Slop (Strictly Banned):**
   - **NEVER** add top loading progress bars or boilerplate `DEV / 2026 / 30FPS` HUD eyebrows.
   - **NEVER** default to dark neon voids, glowing halo arcs behind every object, or recycling generic keycaps/cubes/2x2 stat pills across videos.

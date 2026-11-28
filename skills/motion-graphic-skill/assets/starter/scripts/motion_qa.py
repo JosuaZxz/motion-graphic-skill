@@ -17,6 +17,7 @@ def main():
     ap.add_argument("outdir")
     ap.add_argument("shots_json", nargs="?")
     ap.add_argument("--theme", choices=["light", "dark", "auto"], default="auto")
+    ap.add_argument("--pacing", choices=["kinetic", "serene"], default="kinetic")
     args = ap.parse_args()
 
     vid, out = args.video, args.outdir
@@ -101,6 +102,28 @@ def main():
     R.append(f"FRAMES {n}; dead_black {black_dead[:15]}; blown_white {white_blown[:15]}; low_contrast {blank_low_contrast[:15]}; frozen >=18f {frozen[:15]}")
     R.append(f"POPS (>3.2x local median): {pops[:35]}")
     R.append(f"MOTION mean diff {diff.mean():.2f}; active frames (>=0.08): {int((diff >= 0.08).sum())}/{len(diff)}")
+
+    # 10fps Studio Fluidity & Pacing Audit (matches elite studio benchmarks)
+    raw10 = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", vid, "-vf", "fps=10,scale=160:90,format=gray", "-f", "rawvideo", "-"],
+        capture_output=True,
+    ).stdout
+    if len(raw10) >= 160 * 90 * 2:
+        f10 = np.frombuffer(raw10, dtype=np.uint8).reshape(-1, 90, 160).astype(np.float32)
+        d10 = np.mean(np.abs(np.diff(f10, axis=0)), axis=(1, 2))
+        static_pct = round(100.0 * float(np.mean(d10 < 0.6)), 1)
+        fluid_pct = round(100.0 * float(np.mean((d10 >= 0.6) & (d10 <= 15.0))), 1)
+        median_d10 = round(float(np.median(d10)), 2)
+        per_sec = [round(float(np.mean(d10[s * 10 : (s + 1) * 10])), 1) for s in range(len(d10) // 10)]
+        if args.pacing == "serene":
+            calm_fluid = round(100.0 * float(np.mean((d10 >= 0.12) & (d10 <= 15.0))), 1)
+            high_spike = round(100.0 * float(np.mean(d10 > 18.0)), 1)
+            p_stat = "PASS" if (calm_fluid >= 70.0 and high_spike <= 18.0 and len(frozen) == 0) else "WARN"
+            R.append(f"PACING (10fps serene) calm_fluid(0.12-15)={calm_fluid:.1f}% | high(>18)={high_spike:.1f}% | median_d={median_d10:.2f} | status={p_stat}")
+        else:
+            p_stat = "PASS" if (static_pct <= 28.0 and fluid_pct >= 56.0 and median_d10 >= 1.8) else "WARN"
+            R.append(f"PACING (10fps) static(<0.6)={static_pct:.1f}% | fluid(0.6-15)={fluid_pct:.1f}% | median_d={median_d10:.2f} | status={p_stat}")
+        R.append(f"PER_SEC_MOTION {per_sec}")
 
     R.append("\nPER SHOT  (luma mean / std / p2 / p98 / saturation mean)")
     for s in shots or [{"id": 0, "a": 0, "b": n}]:

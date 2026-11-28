@@ -1,51 +1,56 @@
-# Dynamic FX Simulations, Speed-Ramp Camera & Mobile-Speaker Audio Punch
+# Dynamic FX Simulations, Speed-Ramp Camera & Studio Audio Craft (v4.0)
 
-Distilled from commercial FX reels, `Barty-Bart/motion-graphics` (`explainer-high-energy`, `sound-effects`), and `iart-ai/motion-skills` (`motion-art-direction`, `shot-composition`).
-
----
-
-## 1. Pacing Rhythm: `HIT -> Hold -> Object-Carried Wipe`
-Constant slow camera orbiting reads lifeless and passive. Follow clear rhythmic alternation:
-- **Motion Within the First 15 Frames (`<= 0.5s`):** Open cleanly with immediate motion (spring headline mask reveal, object-carried dot/spark expansion, or splash impact). Never ramp up from empty black void.
-- **Beat Cadence (`One Move, Then Breathe`):**
-  1. **`HIT` (`6-10` frames):** Fast incoming spring/easeOutExpo snap, Mantaflow fluid splash impact, or 3D cube wave pulse landing right on a beat.
-  2. **`HOLD / BREATHE` (`15-24` frames / `>= 0.3s`):** Motion settles deliberately into gentle ambient drift so headlines, UI states, and numbers can be read effortlessly.
-  3. **`CARRIED WIPE / WHIP` (`7-14` frames):** An anchor shape (circle, dot, card edge, pill) expands into a screen-wide **OKLCH `ObjectFloodWipe`**, a `KineticLiquidWipe` curtain, or a `7-8f` directional `WhipMotionBlur` (`0` blind fades to black).
-- **One "Wow" Moment Per Piece (`motion-art-direction` Restraint):** Pick ONE signature centerpiece beat (e.g., 3D fluid explosion or height-ramped geometric ripple); keep surrounding beats ultra-clean so they frame the payoff instead of competing.
+Distilled from flagship launch commercials (`EDITKIT`, `Nava OS 1.0`, `LunariaOS`), `Barty-Bart/motion-graphics`, and `iart-ai/motion-skills`.
 
 ---
 
-## 2. Stylized 2.5D & Mantaflow Dynamic FX Library (Blender 5.2 Headless)
-Match FX shading directly to the piece's chosen palette rather than creating disconnected dark CGI glass!
+## 1. Cohesive Product World & Macro Camera Rhythm
+Constant jumping across disconnected visual rooms (neon stripes -> random 3D balls -> portal -> white phones) breaks product credibility. Keep the film anchored inside **ONE** cohesive visual universe:
 
-### A. Stylized Cel / Matte Mantaflow Liquid Splash (`Engine A2`)
-To make 3D water/liquid splashes look cleanly illustrated and cohesive with vector UI (`editorialPop` / `highEnergyCoralDark`):
-1. Build a standard Blender Mantaflow `FLUID` Domain (`domain_type = "LIQUID"`, `resolution_max = 64-96`, `use_mesh = True`, `mesh_scale = 2`) + directional `INFLOW` jet + collider `EFFECTOR`.
-2. Bake headless (`bpy.ops.fluid.bake_data()` + `bpy.ops.fluid.bake_mesh()`), then assign a **3-Band Stylized Cel Shader** (`make_cel_material` in `scripts/stylized_blender_lib.py`) using opaque brand swatches (e.g., Vermilion `#FF4F1A` midtone, Bright Coral `#FF8A65` highlight, Deep Rust `#B82908` shadow) + optional subtle `#0B0B10` inverted-hull outline under **`view_transform = "Standard"`** + `film_transparent = True`.
-3. Result: Crisp, readable 3D splash physics that looks 100% hand-directed inside the flat/2.5D motion palette!
-
-*(For `Engine A1` hardware commercials only: keep `EnergyFluidGlass` high-IOR `1.333` refractive water over motivated studio lighting.)*
-
-### B. Height-Ramped Geometric Cube / Block Wave (`Barty-Bart` High-Energy Style)
-Create a grid of chamfered cubes/pillars (`7x7` or `9x9`) rippled smoothly by radial sine + damped spring height `z(r, t)` driven in Python, shaded cleanly across `3` OKLCH palette stops by world Z-elevation (base deep tone -> mid accent -> peak cream highlight). Zero textures or noisy reflections needed!
-
-### C. Stylized 3D Tapered Swirl Ribbons (`BEZIER`)
-Create `2-3` 3D NURBS/Bezier helical curves with animated `bevel_factor_start` / `bevel_factor_end` whipping dynamically around the hero subject (`10-14` frames), shaded in flat/cel primary & accent swatches matching 2D vector `RadialSwirlBurst` arcs.
-
-### D. Camera Speed-Ramping & `1/3` Rule Travel
-- Keep focal subjects within `Orthographic` or telephoto `95-135mm` framing so perspective matches 2D cards cleanly.
-- Obey the **1/3 Rule** (`shot-composition`): do not slide UI cards across `>1/3` of the frame without an easing overshoot or paired scale/depth change. Pick ONE camera intent per beat (`push` OR `pan` OR `pull-back`).
+- **Motion Within the First 15 Frames (`<= 0.5s`):** Open cleanly with calm baseline text reveal, razor light horizon (`SoftHorizonOpening`), or kinetic pain-point window stack.
+- **Beat Cadence (`HIT -> Breathe -> Tactile Morph`):**
+  1. **`HIT` (`6-10` frames):** Cursor click, `KeycapShortcutRow` tap, or `easeOutExpo` panel morph landing precisely on the beat.
+  2. **`BREATHE` (`18-45` frames):** Smooth `0.4-1.2x` ambient drift or cursor curve drag so UI interactions, bezier curves, and typography read effortlessly.
+  3. **`MACRO ZOOM & AUTO-TILE` (`1.45x - 1.95x`):** Fly camera directly onto tactile sliders, keycaps, curves, or watch `AutoTilingSplitStage` smoothly part `100% -> 48% / 48%` inside the same desktop canvas.
 
 ---
 
-## 3. Foley SFX Kit (`assets/sfx/`) & Mandatory Mobile-Speaker Audio Rule
+## 2. Tactile Interactive UI Choreography (`LaunchMotionKit v4.0`)
+- **`SoftHorizonOpening`:** Obsidian `#07090F` -> quiet baseline copy -> glowing center horizon beam expanding vertically into the studio canvas.
+- **`InteractiveCursorLayer`:** Real outlined pointer traveling curved waypoints with velocity tilt, press compression, and click tap ripples.
+- **`KeycapShortcutRow`:** Tactile 3D beveled keycaps (`Cmd + K`, `Super + Space`) physically depressing synced with mechanical thock foley.
+- **`AutoTilingSplitStage`:** Zero abrupt slide swap: primary panel slides flush-left (`48%`) while companion canvas springs into `48%` right.
+- **`StudioCaptionFooter`:** Whisper-small architectural section tag + calm single-line sentence anchored softly near the bottom edge (zero boxy badges or numbered `01 ·` clutter).
+
+---
+
+## 3. Warm Commercial Music + Tactile Foley Engine (`studio_synth.py` + `dsp.py`)
 
 > [!IMPORTANT]
-> **Real CC0 Foley + Stereo Transition Glissandos Over Raw Beeps:** The starter includes verified **CC0 1.0** `.ogg` sound effects in `assets/sfx/` (`whoosh.ogg`, `swoosh_fast.ogg`, `click.ogg`, `pop.ogg`, `tick.ogg`, `typing.ogg`, `ding.ogg`, `riser.ogg`, `impact.ogg`; see `assets/sfx/CC0_SOURCES.md`). Decode and mix real CC0 SFX layers on exact animation frames (`from = hitFrame - 2` or `-3`) alongside 4-note stereo marimba transition glissandos (`place_transition_gliss` in `scripts/make_audio.py`) so every visual transition has a matching audio sweep!
+> **Warm Neo-Soul Grooves & Damped Tactile Foley Over Shrill Beeps:** Raw high-pitched `4-16 kHz` marimba arpeggios and unfiltered shakers sound robotic and fatiguing. Calibrate every commercial mix with **`scripts/studio_synth.py`** to match flagship reference trailers (`Nava OS`, `EDITKIT`, `LunariaOS`).
 
-### Spectrum Verification Target (`audit_spectrum()` in `dsp.py`)
-After generating `public/audio/mix.wav`, always measure and enforce mobile/laptop speaker clarity:
-- **`350 Hz - 16,000 Hz` Combined Presence + Air Energy (`SPEAKER_PRESENCE`):** MUST be **`>= 30%`** (target `35% - 85%`) so mixes cut loudly on phone/laptop speakers.
-- **`20 Hz - 120 Hz` Sub-Bass Energy:** Keep `<= 45%`; always layer sub fundamentals with **2nd, 3rd, and 5th harmonics** + gentle waveshaping (`tanh`).
-- **Mastering Spec (`48 kHz`, Stereo):** Integrated loudness **`-14.0 LUFS` to `-16.0 LUFS`**, True Peak **`<= -1.2 dBTP`** (or `< -4.0 dBTP` headroom if heavy AAC transcode expected).
-- **Spoken Voiceover Option (`EN` / `ID`):** Check `$env:FISH_API_KEY` at Stage 4 start; duck music bed `-8 to -12 dB` whenever narration plays.
+### Calibrated Commercial Audio Targets (`audit_commercial_audio()` in `dsp.py`)
+After generating `public/audio/mix.wav`, always inspect the printed commercial metrics:
+- **Warm Body (`20 Hz - 1,200 Hz`):** **`>= 72%`** (thick Rhodes electric piano voicings, felt pads, round sub bass `35-140 Hz`, pillowy kick).
+- **Spectral Centroid Median:** **`220 Hz - 850 Hz`** (never piercing `> 2,000 Hz` metallic hiss).
+- **Harsh Highs (`4,000 Hz - 16,000 Hz`):** **`<= 6.5%`** (enforce gentle `-4 dB` high-shelf tilt above `4.2 kHz` + `lp @ 3.0-3.6 kHz` on foley clips).
+- **Dynamic Breathing Range (`P95 / P20` RMS):** **`>= 5.5 dB`** (quiet intro tension + dramatic drum drop breakdown before finale + warm trailing decay, NOT `0.7 dB` brickwall flatness).
+- **True Sidechain Pumping & Tactile Foley:** Always duck pads/Rhodes `-4 dB` beneath pocket kicks (`apply_sidechain`), use low-passed lubed keycap thocks (`foley_keycap_thock`), warm bandpass air whooshes (`foley_velvet_whoosh`), and deep `78 -> 34 Hz` sub drops (`foley_sub_drop`).
+- **Mastering Spec (`48 kHz`, Stereo):** Integrated **`-14.0` to `-14.8 LUFS`**, True Peak **`<= -1.2 dBTP`**.
+
+## 4. Upbeat & Minimal Commercial Audio Profiles (`studio_synth.py` v6.0)
+Calibrated from DSP spectrum audits across both upbeat SaaS spots and minimalist dark design trailers (`Linear Releases`, `Raycast 2026`, `Figma Motion`, `Ordinary Folk Reel II`):
+- **`style="studio_minimal"` (Default for `Linear` / `Raycast` / Editorial SaaS spots):** Warm sustained Rhodes chords, subtle mallet top pulses (`synth_marimba_pluck` @ `0.20`), deep octave bass, tight wood rimshot, and ultra-clean dark air ceiling (`lp @ 6.8 kHz`, zero harsh white-noise shimmer).
+  - Target metrics: `warm_body_pct >= 84%`, **`presence_pct (1200-4000 Hz) = 4.2%-7.6%`**, **`harsh_air_pct (4k-16k) <= 1.2%`**, **`centroid_hz = 260-420 Hz`**, **`dyn_range_db = 8.5-15.0 dB`**.
+- **`style="google_upbeat"` (High-Energy Bouncy Rhythm):** `116 - 122 BPM` staccato piano stabs (`synth_bright_piano_stab`), bright marimba runs, finger snaps, soft shaker, plus `0.30 - 0.55 s` **mute pockets** (`mute_ranges`).
+  - Target metrics: `warm_body_pct = 75%-88%`, `presence_pct = 5.0%-9.5%`, `harsh_air_pct = 1.2%-3.8%`, `centroid_hz = 350-540 Hz`, `dyn_range_db = 8.5-13.5 dB`.
+- **Layered Cinema Foley:** Use 4-layer impacts (`foley_layered_hit`), magnetic detent switches (`foley_soft_switch`), and velocity-swept air pans (`foley_magnetic_swipe`) rather than repetitive toy pops.
+
+---
+
+## 5. Literal Real Foley & Split Bus Mastering (v7.0)
+Synthetic sine-wave blips sound artificial whenever viewers see real typing or a mouse pointer clicking a button. Always keep musical warmth AND physical tactile realism cleanly separated across buses:
+
+1. **Split Mastering Buses (`studio_synth.py` v7.0):** Apply style low-pass EQ (`6.4 kHz` roll-off on `studio_minimal`) and long room reverb **strictly to `music_bus`**. Keep **`foley_bus` broadband (`hp @ 42 Hz`, `lp @ 16.5 kHz`, reverb `<= 0.035`)** so recorded switch transients from `3.5 kHz` to `15 kHz` snap crisply through warm music.
+2. **Real Mechanical Typing (`place_real_typing`):** Slice `assets/sfx/typing.ogg` around detected acoustic peaks via `extract_typing_slices`, cycle slices round-robin with subtle pitch/velocity variation, and place strokes at exact timestamps returned by `build_typing_char_times(text, start, end)` (1:1 identical formula to TypeScript `getTypedPrefix()` in `src/lib/motion.ts`). Duck the music bed `-4.2` to `-4.5 dB` via `duck_ranges` underneath typing phrases.
+3. **Real Physical Mouse Clicks (`place_real_mouse_click`):** Load genuine physical switch audio from `assets/sfx/click.ogg` (button DOWN at `+5ms`, button UP release at `+58ms`), align transient `-5ms` ahead of exact cursor click frame, pan subtly by `screenX`, and open a brief `mute_ranges` silence pocket (`~0.55s`) for hero macro CTA clicks (`Publish`, `Confirm`, `Run`).

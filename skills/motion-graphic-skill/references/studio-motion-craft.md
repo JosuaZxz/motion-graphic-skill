@@ -1,0 +1,46 @@
+# Pro Studio Motion Graphics & Agency Craft Standard (v12.0)
+
+Synthesized from frame breakdowns, 10fps velocity curves, design critiques, and DSP audits across flagship studio films (`Apple Creator Studio`, `That's Framer`, `Ordinary Folk Reel II`, `Figma Motion`, `Amie 2.0`, `Linear Releases`, `BUCK`, `Oddfellows`, `Slack`).
+
+## 0. Serene Poise vs Kinetic Momentum (`motion_qa.py --pacing serene | kinetic`) (v12.0)
+- **Zero-Wobble Motion Poise:** NEVER inject oscillating `Math.sin(t)` camera float, banking tilt `roll`, or sub-pixel linear text drift (`t * 5` pixel crawl). Keep resting typography rock-steady on crisp integer baselines while delicate illustrated scene elements breathe cleanly around it (`--pacing serene`: `calm_fluid(0.12-15) >= 70%`, `high(>18) <= 18%`, `frozen == 0`).
+- **Kinetic Energetic Standard (`--pacing kinetic`):** For high-tempo product spots, maintain continuous momentum (`static(<0.6) <= 28%`, `fluid(0.6-15) >= 56%`, `median_d >= 1.8`).
+- **Organic Multi-Act Chill Scoring (`render_chill_organic_score` in `studio_synth.py` v8.0):** Combine physical-modeled felt upright piano (inharmonicity + soft wool hammer), vectorized Karplus-Strong nylon acoustic guitar, Juno-106 BBD stereo chorus pad, upright bass, swung `80 BPM` human pocket, and magnetically key-tuned reverse-piano swell risers across 4 evolving musical acts.
+- **Pure 2D Vector Craft Over Cheap 3D Primitives (v11.0):** Never pollute crisp editorial/brand design with crude procedural Blender primitives (spheres, bevel cubes, sticks). Achieve rich continuous motion through bespoke 2D illustrations, vertex-matched vector morphs, and layered typography.
+
+## 0B. In-Place Metamorphosis, Zero-Pop Smoothness & Bespoke Styleframes (v11.0)
+- **Zero Side-Panning Slideshows:** Replace monotonous `left: 0 -> 2200 -> 4400` side-to-side sliding slides with true **in-place transformations** mounted simultaneously across `0.6s-1.2s` overlap windows so every transformation bridges visibly on screen.
+- **Zero Chromium Filter-Toggle Stuttering:** NEVER toggle full-screen SVG `filter={hasBlur ? "url(#blur)" : undefined}` mid-transition, which triggers 1-frame GPU layer recomposition hitches. Use crisp C¹ Bezier velocity easing (`Easing.bezier(0.42, 0, 0.12, 1)`) and keep SVG effects like gooey metaballs isolated on dedicated `<g filter="url(#goo-metaball)">` subtrees mounted continuously.
+- **4 Signature Metamorphosis Mechanics:**
+  1. **Liquid Metaball Fusion (`feGaussianBlur` + `feColorMatrix`):** Split ink droplets organically into a constellation, then fuse with real surface tension directly into an expanding dark portal (`clipPath: circle(...)`).
+  2. **24-Vertex Cubic Bezier Shape Morphing (`morphClosedBezier`):** Sample every closed hero shape clockwise from `-PI/2` with equal point count (`N = 24`) so Circle -> Dialogue Bubble -> Architectural Arch morphs cleanly without vertex twisting.
+  3. **Logarithmic Arch Portal Zoom-Through:** Scale Scene A smoothly in log-space (`logZoom(1, 12, u)`) anchored dead-center on its Arch/Doorway while Scene B scales open inside a lockstep-matched Arch portal.
+  4. **Origami Bento Unfold & Split-Cover Parting:** Fold Bento cards cleanly into a centered golden horizon rule, then part the top/bottom halves vertically (`clipPath: inset(...)`) to unveil the next act already glowing beneath.
+- **Bespoke Styleframe Visual Density:** Pass the Standalone Poster Test on every frame with purposeful focal metaphors (tactile color-blocks, living silk wave geometry, morphing apertures, sculptural 2D physics) rather than empty solid backgrounds. Inspect dense `10fps` strips across every transition via `read_file`.
+
+## 0C. Zero-Cliché Commercial Staging (Anti-HUD / Anti-Background-Rings) (v11.5)
+- **Zero Decorative Background Circles or Rings:** Never place spinning concentric dashed circles (`<circle strokeDasharray=...>`), fake planetary rings, or orbital filler strokes behind subjects just to avoid blank space. Let crisp negative space breathe naturally like Apple, Ordinary Folk, and BUCK.
+- **Zero Slide-Deck HUD Corner Headers:** Never stamp `01 / SPARK`, corner brand tags (`PrintHeader`), coordinates, or corner registration L-ticks on the four corners of the frame. Keep typography anchored meaningfully to the focal subject and composition grid.
+- **Volume-Preserving 2D Squash-and-Stretch & Cause-and-Effect:** Maintain visual area during kinetic impacts (`scaleX * scaleY ~= 1.0`), stagger transforms independently (`translate`, `scale`, `opacity`, `tracking` never locked to identical curves), and connect object impacts physically to typography nudges or full-bleed color-field floods.
+- **Brand, Palette & Key Diversity:** Never repeat one fixed palette or chord progression across consecutive films; rotate palettes (`Alabaster + Ultramarine + Marigold + Mint`, etc.), font pairings, and musical keys (`Eb Major`, `D Major`, `G Major`) per brand identity.
+- **Shared Stage Coordinates & Constant Post-Grade (`v12.0`):** Mount `<InteractiveCursorLayer>` inside `<StudioCameraRig driftAmp={0}>` sharing exact UI anchor constants (`Button`, `Toggle`, `Slider`), and keep `<CinemaPostGrade dark={false} />` constant across scenes to guarantee zero 1-frame luminance pops.
+
+## 1. Borderless Tonal Surface Elevation (Zero "AI Slop" Outlines)
+- **Kill the 1px Border Habit:** Wrapping every container, pill, badge, and inner stat box in `border: 1px solid rgba(...)` immediately reads as cheap template UI. Separate surfaces solely through **tonal luminance steps** (`#F4F2EE` stone canvas -> `#FFFFFF` elevated sheet -> `#F6F4EF` inset well, or `#121210` charcoal -> `#1B1B18` sheet) plus **multi-layered physical shadows** (`SHADOW_SURFACE`, `SHADOW_ELEVATED`, `SHADOW_FLOATING`, combining tight contact + directional key + diffuse ambient occlusion).
+- **Concentric Radii & Zero Background Grids:** Nested surfaces obey `innerRadius = outerRadius - gap`. Eliminate decorative background graph grids, `#6E7BF2` dark neon glows, `ALL-CAPS // MODULE` telemetry headers, and fake rectangle bar charts.
+- **Restrained Single-Accent Hierarchy:** Keep 90% of the canvas warm neutral/monochrome (`atelierWarmStone` / `editorialCharcoal`) and reserve ONE crisp brand accent (`#2355F5` cobalt or warm vermilion) strictly for interactive focal actions (`MacroActionButton`, active pointer press).
+
+## 2. Real Editorial Imagery Inside Live Interactive UI
+- **Replace Fake Wireframe Boxes with Real Artwork:** Anchor hero cards and webpage spreads with bespoke art-directed 3D renders or photography (`public/media/*.png` via `image-generator` or Blender 5.2) framed cleanly edge-to-edge or with soft rounded corners.
+- **Direct Tactile Canvas Manipulation (`Framer` / `Amie` Craft):** Instead of passive slideshow cards, show genuine live creation: character-by-character pill expansion (`DynamicTypingPill`), direct corner-radius dragging (`TactileDragHandle` with temporary `36 px` pill shown only mid-drag), live typography scale shifts, and `3.15x` logarithmic camera pushes straight onto a solid borderless `Publish` CTA.
+
+## 3. Interaction Legibility, Cohesive App Chrome & Cursor Discipline (v7.1)
+- **Zero Ghost Clicks on Dead Media (`U-S8`):** Never point a mouse cursor at a bare photograph or static text sentence as if clicking it. Show unmistakable interactive UI affordances: labeled inspector sliders (`Corners` track dragged straight via `straight: true`), segmented theme pills (`Light / Sand / Ink`), command action buttons (`[ Create ]`, `[ Confirm ]`), and a real top app toolbar (`[ Share ] [ Publish ]`) zoomed into at `3.2x` while staying inside **one recognizable app shell**.
+- **Clean Cursor Exit (`exitAt`) & Tight Finale (`<= 2.7s`):** Fade pointers smoothly via `InteractiveCursorLayer` `exitAt` right after an action settles so cursors never sit frozen in empty space, and keep final brand lockups crisp (`<= 2.7s`).
+- **Logarithmic Camera Focus & Overlapping Pacing (`StudioCameraRig`):** Open tight over hero command input -> expand smoothly into the full app workspace -> push (`1.68x`) onto the inspector while keeping live canvas feedback visible -> zoom (`3.2x`) directly onto the top-right `[ Share ] [ Publish ]` toolbar before clicking. Always share `{ cx, cy }` anchor constants across UI targets and cursor waypoints.
+
+## 4. Split-Bus Real Foley & Warm Studio Mastering (`studio_synth.py` v7.0)
+- **Never Low-Pass Foley Under the Music EQ:** Filter and reverb ONLY `music_bus` (`lp @ 6400 Hz` on `studio_minimal`). Keep **`foley_bus` broadband up to `16.5 kHz` (`hp @ 42-95 Hz`, `wet <= 0.035`)** so real keyboard switches and physical mouse clicks retain unmistakable `3.5-15 kHz` transient snap!
+- **Literal Synced CC0 Foley:**
+  - Every typing animation MUST use `place_real_typing` (real sliced keystrokes from `typing.ogg`, round-robin micro-pitch jitter, synced 1:1 to React `getTypedPrefix` via identical `build_typing_char_times` math) inside subtle `-4.2 dB` `duck_ranges`.
+  - Every mouse click MUST use `place_real_mouse_click` (`click.ogg` down+up microswitch snap aligned `-5ms` before exact click frame, spatially panned by `screenX`, paired with brief `mute_ranges` before solo macro finale clicks).
