@@ -1,11 +1,12 @@
-# Pro Studio Motion Graphics & Agency Craft Standard (v12.0)
+# Pro Studio Motion Graphics & Agency Craft Standard (v13.0)
 
-Synthesized from frame breakdowns, 10fps velocity curves, design critiques, and DSP audits across flagship studio films (`Apple Creator Studio`, `That's Framer`, `Ordinary Folk Reel II`, `Figma Motion`, `Amie 2.0`, `Linear Releases`, `BUCK`, `Oddfellows`, `Slack`).
+Synthesized from frame breakdowns, 10fps velocity curves, design critiques, and DSP audits across flagship studio films (`Apple Creator Studio`, `That's Framer`, `Ordinary Folk Reel II`, `Figma Motion`, `Amie 2.0`, `Linear Releases`, `BUCK`, `Oddfellows`, `Slack`, plus forensic IG showreel studies in `world-class-techniques.md`).
 
-## 0. Serene Poise vs Kinetic Momentum (`motion_qa.py --pacing serene | kinetic`) (v12.0)
-- **Zero-Wobble Motion Poise:** NEVER inject oscillating `Math.sin(t)` camera float, banking tilt `roll`, or sub-pixel linear text drift (`t * 5` pixel crawl). Keep resting typography rock-steady on crisp integer baselines while delicate illustrated scene elements breathe cleanly around it (`--pacing serene`: `calm_fluid(0.12-15) >= 70%`, `high(>18) <= 18%`, `frozen == 0`).
-- **Kinetic Energetic Standard (`--pacing kinetic`):** For high-tempo product spots, maintain continuous momentum (`static(<0.6) <= 28%`, `fluid(0.6-15) >= 56%`, `median_d >= 1.8`).
-- **Organic Multi-Act Chill Scoring (`render_chill_organic_score` in `studio_synth.py` v8.0):** Combine physical-modeled felt upright piano (inharmonicity + soft wool hammer), vectorized Karplus-Strong nylon acoustic guitar, Juno-106 BBD stereo chorus pad, upright bass, swung `80 BPM` human pocket, and magnetically key-tuned reverse-piano swell risers across 4 evolving musical acts.
+## 0. Three Calibrated Pacing Modes (`motion_qa.py --pacing showreel | kinetic | serene`) (v13.0)
+- **Showreel Kinetic Standard (`--pacing showreel`, Default for promos & ads):** Matches viral 60fps benchmarks (`calbby.mg` `med=4.17`, `ofernandorank` `med=7.58`): `static(<0.6) <= 18%`, `fluid(0.6-15) >= 52%`, `median_d >= 2.8`, `punch(>15) <= 34%`, `frozen == 0`. Use `render_showreel_kinetic_score()` (`116-124 BPM`, risers, sub hits, `0.18-0.45s` mute pockets, shimmer resolve chord).
+- **Kinetic Energetic Standard (`--pacing kinetic`):** For balanced product spots (`static(<0.6) <= 28%`, `fluid(0.6-15) >= 56%`, `median_d >= 1.8`).
+- **Serene Poise (`--pacing serene`, Opt-In Only for calm films):** NEVER default every ad here (`median_d = 0.30` feels stiff!). Reserve strictly for slow editorial brand stories (`calm_fluid(0.12-15) >= 70%`, `high(>18) <= 18%`, `frozen == 0`) paired with `render_chill_organic_score()`.
+- **Zero-Wobble Motion Poise:** NEVER inject oscillating `Math.sin(t)` camera float, banking tilt `roll`, or sub-pixel linear text drift (`t * 5` pixel crawl). Keep resting typography rock-steady on crisp integer baselines while purposeful hero transformations carry the energy.
 - **Pure 2D Vector Craft Over Cheap 3D Primitives (v11.0):** Never pollute crisp editorial/brand design with crude procedural Blender primitives (spheres, bevel cubes, sticks). Achieve rich continuous motion through bespoke 2D illustrations, vertex-matched vector morphs, and layered typography.
 
 ## 0B. In-Place Metamorphosis, Zero-Pop Smoothness & Bespoke Styleframes (v11.0)

@@ -1,4 +1,4 @@
-# Creative Disciplines & Non-UI Motion Styles Catalog (v9.5)
+# Creative Disciplines & Non-UI Motion Styles Catalog (v13.0)
 
 Never repeat the same "UI prompt pill -> slider drag -> macro Publish click" pattern across unrelated projects. Before writing any scene or audio script, intentionally select the **primary creative discipline** (or bold hybrid of 2-3 disciplines) from this catalog:
 
@@ -24,6 +24,11 @@ Never repeat the same "UI prompt pill -> slider drag -> macro Publish click" pat
 - **References:** Oddfellows, OpenAI Research Collage, Vox Editorial.
 - **Visual Grammar:** Tactile warm paper grain, animated SVG brush underlines/circles/slashes (`strokeDashoffset`), raw architectural photography/3D stills with clean magazine split framing (zero UI outlines), counter-sliding print blocks.
 - **Audio Pairing:** `foley_brush_stroke`, `foley_paper_snap`, dry wooden percussion ticks.
+
+## 4B. World-Class Showreel & Procedural Shader-Feel (`WorldClassMotionKit.tsx`)
+- **References:** `@ofernandorank` dual showreels, `@calbby.mg` 60fps morph promos, `@rensei.edits` tactile SFX packs, Dia, Ordinary Folk, BUCK.
+- **Visual Grammar:** Beat-synced color-field flips with `GhostWatermarkBackdrop` + `ExtrudedElasticWord`, `FlutedHeroFlower` text-as-object openers, `SwissOpArtGrid` (`3x3` live op-art -> poster letter blocks), `HalftoneMorphMatrix` (spherical dome warp), `PointCloud3DMorph` (Terrain -> Sphere -> Torus), `CylindricalTextRibbon` tilted drums, `FrostedGlassFolder` catching orbiting cards, `PixelHalftoneIrisWipe`, and `BezierHandleLockup` / `ChromaticFlashText` block-caret logo reveals.
+- **Audio Pairing:** `render_showreel_kinetic_score()` (`116-124 BPM`, `--pacing showreel`) or `render_diegetic_sfx_bed()` (literal playful SFX spotlight).
 
 ## 5. Interactive Product & App Choreography (Opt-In Only)
 - **References:** That's Framer, Amie 2.0, Linear Releases, Arc Max.

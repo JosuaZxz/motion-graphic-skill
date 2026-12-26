@@ -17,7 +17,7 @@ def main():
     ap.add_argument("outdir")
     ap.add_argument("shots_json", nargs="?")
     ap.add_argument("--theme", choices=["light", "dark", "auto"], default="auto")
-    ap.add_argument("--pacing", choices=["kinetic", "serene"], default="kinetic")
+    ap.add_argument("--pacing", choices=["kinetic", "serene", "showreel"], default="kinetic")
     args = ap.parse_args()
 
     vid, out = args.video, args.outdir
@@ -120,6 +120,10 @@ def main():
             high_spike = round(100.0 * float(np.mean(d10 > 18.0)), 1)
             p_stat = "PASS" if (calm_fluid >= 70.0 and high_spike <= 18.0 and len(frozen) == 0) else "WARN"
             R.append(f"PACING (10fps serene) calm_fluid(0.12-15)={calm_fluid:.1f}% | high(>18)={high_spike:.1f}% | median_d={median_d10:.2f} | status={p_stat}")
+        elif args.pacing == "showreel":
+            punch_pct = round(100.0 * float(np.mean(d10 > 15.0)), 1)
+            p_stat = "PASS" if (static_pct <= 18.0 and fluid_pct >= 52.0 and median_d10 >= 2.8 and punch_pct <= 34.0 and len(frozen) == 0) else "WARN"
+            R.append(f"PACING (10fps showreel) static(<0.6)={static_pct:.1f}% | fluid(0.6-15)={fluid_pct:.1f}% | punch(>15)={punch_pct:.1f}% | median_d={median_d10:.2f} | status={p_stat}")
         else:
             p_stat = "PASS" if (static_pct <= 28.0 and fluid_pct >= 56.0 and median_d10 >= 1.8) else "WARN"
             R.append(f"PACING (10fps) static(<0.6)={static_pct:.1f}% | fluid(0.6-15)={fluid_pct:.1f}% | median_d={median_d10:.2f} | status={p_stat}")

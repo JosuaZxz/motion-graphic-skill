@@ -54,3 +54,30 @@ Synthetic sine-wave blips sound artificial whenever viewers see real typing or a
 1. **Split Mastering Buses (`studio_synth.py` v7.0):** Apply style low-pass EQ (`6.4 kHz` roll-off on `studio_minimal`) and long room reverb **strictly to `music_bus`**. Keep **`foley_bus` broadband (`hp @ 42 Hz`, `lp @ 16.5 kHz`, reverb `<= 0.035`)** so recorded switch transients from `3.5 kHz` to `15 kHz` snap crisply through warm music.
 2. **Real Mechanical Typing (`place_real_typing`):** Slice `assets/sfx/typing.ogg` around detected acoustic peaks via `extract_typing_slices`, cycle slices round-robin with subtle pitch/velocity variation, and place strokes at exact timestamps returned by `build_typing_char_times(text, start, end)` (1:1 identical formula to TypeScript `getTypedPrefix()` in `src/lib/motion.ts`). Duck the music bed `-4.2` to `-4.5 dB` via `duck_ranges` underneath typing phrases.
 3. **Real Physical Mouse Clicks (`place_real_mouse_click`):** Load genuine physical switch audio from `assets/sfx/click.ogg` (button DOWN at `+5ms`, button UP release at `+58ms`), align transient `-5ms` ahead of exact cursor click frame, pan subtly by `screenX`, and open a brief `mute_ranges` silence pocket (`~0.55s`) for hero macro CTA clicks (`Publish`, `Confirm`, `Run`).
+
+---
+
+## 6. Showreel Kinetic & Diegetic SFX Showcase Engines (`studio_synth.py` v9.0)
+- **`render_showreel_kinetic_score(duration, bpm=120, hit_times, mute_windows, finale_at)`:** Built from forensic audits of `107-120 BPM` viral 60fps showreels (`LRA 3.5-6.5 LU`, `warmBody >= 76%`, `centroid 280-520 Hz`). Combines `synth_showreel_sub_kick`, `synth_showreel_clap`, 8th-note sub-bass pulse, exponential `synth_noise_riser` sweeps leading directly into polarity flips, hard `mute_windows`, and `synth_shimmer_resolve` on the finale logo.
+- **`render_diegetic_sfx_bed(duration, foley_fn)`:** Ultra-minimal airy harmonic bed giving 100% stage to crisp playful SFX (`foley_bouncy_boing`, `foley_glint_chime`, `foley_halftone_sweep`, `typing.ogg`, `click.ogg`) with `LRA 5.0-9.0 LU` and strict `-1.2 dBTP` limiting (zero clipping!).
+
+## 7. Real Custom Music + Anti-Repetition CC0 SFX (`scripts/mix_custom_audio.py`, v14.0)
+
+Synthetic `np.sin()` / `scipy` music beds and repeated cut risers sound robotic beside flagship studio reels. For showreels and commercial spots, **default to `scripts/mix_custom_audio.py`**:
+
+```bash
+python scripts/mix_custom_audio.py \
+  --music path/to/custom_or_mixkit_track.mp3 \
+  --start 13.993 --duration 15.5 \
+  --sfx-plan sfx_plan.json \
+  --beats-out public/audio/beats.json \
+  --target-lufs -14.2 --ceil-db -1.2 \
+  --out public/audio/mix.wav \
+  --spectrogram out/qa/audio_spectrogram.png
+```
+
+- **Auto Kick-Drum Sync:** Low-passes `<140 Hz` to detect real kick hits and exports `kicks` + `bpm` to `public/audio/beats.json`. Lock every Carrier-Object bridge directly onto a real kick timestamp!
+- **Strict Anti-Repetition Audit:** Logs exact usage counts per `.ogg` SFX file and emits `ANTI-REPETITION WARNING` if `riser.ogg`, `whoosh.ogg`, `swoosh_fast.ogg`, or `impact.ogg` exceeds **2 uses** in one film. Vary `pitch` (semitones), `pan`, `hp`, `lp`, and `reverse` per event.
+- **Dynamic Music Ducking:** Optional per-event `duck_db` gently ducks the real song under hero clicks/pops/typing without destroying the track's studio groove.
+- **Sculptural Studio Mastering (v14.5):** Supports broadcast clarity EQ (`--mud-cut-db`, `--presence-db`, `--air-db` lifting muffled centroids into `320-460 Hz`), automated `filter_zones` LPF sweeps (intro swells, underwater portal dips), trailer `mute_windows` (`0.08-0.12s` pre-drop vacuum breaths), `outro_break_at` reverb throws, and key-matched `resolve_chord` glass chimes.
+- **Licensing Safety:** Never commit downloaded Mixkit/stock `.mp3` files into GitHub repos; accept user-supplied `--music` or fetch transiently during local renders. Always listen to the finished track first to reject vocal producer tags!

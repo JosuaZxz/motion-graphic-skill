@@ -1099,3 +1099,271 @@ def render_chill_organic_score(
     metrics = dsp.audit_commercial_audio(y)
     return y, metrics
 
+
+# =========================================================================
+# v9.0 World-Class Showreel Kinetic & Diegetic SFX Showcase Audio Engines
+# Grounded in forensic DSP audits of viral 60fps reels (107-120 BPM).
+# =========================================================================
+
+def synth_showreel_sub_kick(r) -> np.ndarray:
+    """Punchy modern showreel kick with tight sub transient and warm leather click."""
+    n = dsp.ns(0.28)
+    t = np.arange(n) / dsp.SR
+    f = 46.0 + 115.0 * np.exp(-t / 0.014)
+    body = np.sin(dsp.phase(f)) * np.exp(-t / 0.11)
+    click = dsp.bp(r.standard_normal(n), 420.0, 2200.0, 2) * np.exp(-t / 0.005) * 0.30
+    sig = dsp.lp(np.tanh((body + click) * 1.45), 2600.0, 2)
+    return dsp.st(sig / (np.max(np.abs(sig)) + 1e-9))
+
+
+def synth_showreel_clap(r) -> np.ndarray:
+    """Tight layered studio rim/clap for 116-124 BPM showreel backbeats."""
+    n = dsp.ns(0.16)
+    t = np.arange(n) / dsp.SR
+    burst = np.zeros(n)
+    for dt in (0.0, 0.009, 0.017):
+        idx = dsp.ns(dt)
+        if idx < n:
+            L = n - idx
+            env = np.exp(-np.arange(L) / dsp.SR / 0.022)
+            burst[idx:] += dsp.bp(r.standard_normal(L), 950.0, 4200.0, 2) * env * 0.55
+    wood = np.sin(dsp.TAU * 320.0 * t) * np.exp(-t / 0.014) * 0.42
+    sig = dsp.lp(burst + wood, 4800.0, 2)
+    return dsp.pan(sig / (np.max(np.abs(sig)) + 1e-9), 0.04)
+
+
+def synth_noise_riser(dur: float, r, f0: float = 220.0, f1: float = 4200.0) -> np.ndarray:
+    """Exponential filter-swept tension riser locked cleanly into beat drops and polarity flips."""
+    n = dsp.ns(dur)
+    u = np.linspace(0.0, 1.0, n)
+    t = np.arange(n) / dsp.SR
+    nz = dsp.colored(n, r, slope=0.7)
+    f_curve = f0 * ((f1 / max(40.0, f0)) ** (u ** 1.45))
+    air = dsp.shape(nz, lambda T, F: np.exp(-((F[:, None] - np.interp(T, t, f_curve)[None, :]) / 460.0) ** 2))
+    tone = np.sin(dsp.phase(110.0 * (2.0 ** (u * 2.0)))) * 0.25
+    env = (u ** 1.9) * np.clip((1.0 - u) / 0.03, 0.0, 1.0)
+    sig = dsp.lp((air * 0.85 + tone) * env, 5400.0, 2)
+    return dsp.st(sig / (np.max(np.abs(sig)) + 1e-9))
+
+
+def synth_shimmer_resolve(midi_notes: list[int], dur: float = 2.2) -> np.ndarray:
+    """Luminous harmonic resolve chord with gentle stereo sparkle for finale logo lockups."""
+    n = dsp.ns(dur)
+    t = np.arange(n) / dsp.SR
+    out = np.zeros((2, n))
+    for i, m in enumerate(midi_notes):
+        f = m2f(m)
+        env = np.minimum(1.0, t / 0.018) * np.exp(-t / max(0.75, dur * 0.72)) * np.clip((dur - t) / 0.28, 0.0, 1.0)
+        tone = (
+            1.0 * np.sin(dsp.TAU * f * t)
+            + 0.34 * np.sin(dsp.TAU * (f * 2.0) * t) * np.exp(-t / 0.65)
+            + 0.14 * np.sin(dsp.TAU * (f * 3.0) * t) * np.exp(-t / 0.35)
+        )
+        pan_p = -0.42 + (i / max(1, len(midi_notes) - 1)) * 0.84
+        dsp.place(out, dsp.pan(dsp.lp(tone * env, 4600.0, 2), pan_p), i * 0.028, 0.30)
+    pk = float(np.max(np.abs(out))) + 1e-9
+    return (out / pk) * 0.90
+
+
+def foley_glint_chime(freq: float = 1318.5, dur: float = 0.55, stereo_pan: float = 0.18) -> np.ndarray:
+    """Crisp crystalline glass glint chime synced to folder catches & corner sparkles."""
+    n = dsp.ns(dur)
+    t = np.arange(n) / dsp.SR
+    sig = (
+        0.65 * np.sin(dsp.TAU * freq * t) * np.exp(-t / 0.19)
+        + 0.35 * np.sin(dsp.TAU * (freq * 1.50) * t) * np.exp(-t / 0.14)
+        + 0.20 * np.sin(dsp.TAU * (freq * 2.02) * t) * np.exp(-t / 0.09)
+    )
+    sig *= np.minimum(1.0, t / 0.002)
+    return dsp.pan(dsp.lp(sig / (np.max(np.abs(sig)) + 1e-9), 7200.0, 2), stereo_pan)
+
+
+def foley_bouncy_boing(f0: float = 280.0, f1: float = 820.0, dur: float = 0.14, stereo_pan: float = 0.0) -> np.ndarray:
+    """Playful elastic bubble/pop sound for UI icon springs and mascot pops."""
+    n = dsp.ns(dur)
+    t = np.arange(n) / dsp.SR
+    u = t / max(1e-4, dur)
+    f_inst = f0 + (f1 - f0) * (u ** 0.55) + 45.0 * np.sin(dsp.TAU * 18.0 * t) * np.exp(-t / 0.04)
+    env = np.minimum(1.0, t / 0.003) * np.exp(-t / 0.036)
+    sig = dsp.lp((np.sin(dsp.phase(f_inst)) + 0.18 * np.sin(2.0 * dsp.phase(f_inst))) * env, 4800.0, 2)
+    return dsp.pan(sig / (np.max(np.abs(sig)) + 1e-9), stereo_pan)
+
+
+def foley_halftone_sweep(r, dur: float = 0.55) -> np.ndarray:
+    """Granular airy sweep synced to pixel/halftone iris wipe transitions."""
+    n = dsp.ns(dur)
+    t = np.arange(n) / dsp.SR
+    u = np.linspace(0.0, 1.0, n)
+    gate = 0.55 + 0.45 * np.abs(np.sin(dsp.TAU * 22.0 * t))
+    nz = dsp.bp(dsp.colored(n, r, slope=0.55), 580.0, 5200.0, 2)
+    sub = np.sin(dsp.phase(92.0 + 180.0 * u)) * 0.40
+    env = np.sin(np.pi * u) ** 1.15
+    sig = dsp.lp((nz * gate * 0.72 + sub) * env, 5600.0, 2)
+    return dsp.st(sig / (np.max(np.abs(sig)) + 1e-9))
+
+
+def render_showreel_kinetic_score(
+    duration: float = 15.0,
+    bpm: float = 120.0,
+    hit_times: list[float] | None = None,
+    mute_windows: list[tuple[float, float]] | None = None,
+    finale_at: float | None = None,
+    foley_fn=None,
+    target_lufs: float = -14.2,
+    seed: int = 130120,
+) -> tuple[np.ndarray, dict]:
+    """116-124 BPM world-class showreel soundtrack: punchy sub kicks, claps, bass stabs,
+    beat-synced noise risers, clean mute pockets & harmonic shimmer resolve chord."""
+    r = dsp.rng(seed)
+    n_tot = dsp.ns(duration)
+    music = np.zeros((2, n_tot))
+    duck_target = np.zeros((2, n_tot))
+    foley = np.zeros((2, n_tot))
+
+    beat = 60.0 / bpm
+    eighth = beat * 0.5
+    fin_t = finale_at if finale_at is not None else max(2.0, duration - 2.3)
+    mutes = mute_windows or []
+    hits = hit_times or [2.0, 4.5, 6.5, 9.0, 11.2, fin_t]
+
+    def in_mute(ts: float) -> bool:
+        return any(a <= ts < b for (a, b) in mutes)
+
+    # Modern dark-editorial synth progression (F minor -> Db maj7 -> Eb add9 -> C7sus4 -> Fmaj9 resolve)
+    prog_bars = [
+        (0.0, 2.0, 41, [53, 60, 63, 68]),        # Fm7 intro
+        (2.0, 2.0, 41, [53, 60, 63, 68, 72]),    # Fm9 drop
+        (4.0, 2.0, 37, [49, 56, 60, 63, 68]),    # Dbmaj9
+        (6.0, 2.0, 39, [51, 58, 62, 65, 70]),    # Eb6/9
+        (8.0, 2.0, 36, [48, 55, 58, 62, 65]),    # Cm9
+        (10.0, max(1.0, fin_t - 10.0), 37, [49, 56, 60, 63, 68]),  # Dbmaj9 build
+    ]
+    for t0, sd, rt, ch in prog_bars:
+        if t0 >= min(duration, fin_t):
+            continue
+        use_d = min(sd, fin_t - t0)
+        if use_d < 0.25:
+            continue
+        dsp.place(duck_target, synth_juno_analog_pad(ch, use_d + 0.15, vel=0.66), t0, 0.26)
+        if t0 >= 2.0:
+            # Rhythmic 8th-note sub bass drive (balanced so upper chords shine cleanly)
+            tb = t0
+            b_idx = 0
+            while tb < min(fin_t, t0 + sd) - 0.05:
+                if not in_mute(tb):
+                    f_sub = m2f(rt + (12 if b_idx % 4 == 3 else 0))
+                    dsp.place(duck_target, synth_moog_sub(f_sub, eighth * 0.88), tb, 0.34 if b_idx % 2 == 0 else 0.22)
+                tb += eighth
+                b_idx += 1
+
+    # Crisp 120 BPM drum groove (enters after 2.0s intro riser, drops out cleanly at finale_at)
+    kick = synth_showreel_sub_kick(r)
+    clap = synth_showreel_clap(r)
+    kick_times: list[float] = []
+    ts = 2.0
+    step = 0
+    while ts < min(fin_t, duration) - 0.05:
+        if not in_mute(ts):
+            sub = step % 8
+            if sub in (0, 2, 4, 6):
+                dsp.place(music, kick, ts, 0.48 if sub in (0, 4) else 0.36)
+                kick_times.append(ts)
+            if sub in (2, 6):
+                dsp.place(music, clap, ts, 0.44)
+            dsp.place(music, dsp.pan(synth_brush_hat(r, 0.88 if sub % 2 == 1 else 0.50), 0.26 if sub % 2 else -0.26), ts, 0.15)
+        ts += eighth
+        step += 1
+
+    # Risers & 4-layer sub impact hits locked cleanly to visual polarity flips
+    dsp.place(music, synth_noise_riser(min(1.65, max(0.5, hits[0] - 0.1)), r, 200.0, 3800.0), max(0.0, hits[0] - 1.65), 0.34)
+    for ht in hits:
+        if 0.0 <= ht < duration - 0.1:
+            dsp.place(foley, foley_layered_hit(r, f_sub=52.0, stereo_pan=0.0), ht, 0.48)
+            if ht >= 4.0 and ht < fin_t:
+                r_dur = min(1.05, ht - 0.2)
+                dsp.place(music, synth_noise_riser(r_dur, r, 320.0, 4200.0), max(0.0, ht - r_dur), 0.24)
+
+    # Hard mute pocket envelopes for breath before hero reveals
+    mute_env = np.ones(n_tot)
+    for a, b in mutes:
+        i0, i1 = max(0, dsp.ns(a)), min(n_tot, dsp.ns(b))
+        if i1 > i0:
+            fade = min(dsp.ns(0.015), (i1 - i0) // 3)
+            mute_env[i0:i1] = 0.08
+            if fade > 1:
+                mute_env[i0 : i0 + fade] = np.linspace(1.0, 0.08, fade)
+                mute_env[i1 - fade : i1] = np.linspace(0.08, 1.0, fade)
+
+    music += apply_sidechain(duck_target, kick_times, duck_db=-4.8, rel_s=0.18)
+    music *= mute_env[None, :]
+
+    # Lush Harmonic Shimmer Resolve Chord on finale logo lockup
+    if fin_t < duration - 0.2:
+        rem = duration - fin_t
+        dsp.place(music, synth_shimmer_resolve([53, 60, 64, 67, 72, 76], dur=rem), fin_t, 0.56)
+        dsp.place(music, synth_moog_sub(m2f(41), min(rem, 2.2)), fin_t, 0.34)
+
+    if foley_fn is not None:
+        foley_fn(foley, r, None)
+
+    # Bright-warm studio balance matching top 120 BPM showreel benchmarks (centroid ~280-450 Hz)
+    ir = dsp.make_ir(rt60=0.95, seed=1309, pre=0.012, hf=1.65, density_lp=6200.0)
+    wet_m = dsp.convolve_st(music, ir)[:, :n_tot] * 0.20
+    music_bus = np.tanh((music + wet_m) * 1.14)
+    music_bus = dsp.hp(music_bus, 34.0, 2)
+    music_bus = dsp.peq(music_bus, 260.0, -0.8, q=0.8)
+    music_bus = dsp.peq(music_bus, 2400.0, 4.2, q=0.68)
+    music_bus = dsp.shelf(music_bus, 5200.0, -0.8, kind="high")
+    music_bus = dsp.lp(music_bus, 10500.0, 2)
+
+    wet_f = dsp.convolve_st(foley, ir)[:, :n_tot] * 0.04
+    foley_bus = dsp.hp(foley + wet_f, 42.0, 2)
+    foley_bus = dsp.lp(foley_bus, 16500.0, 2)
+
+    raw_mix = dsp.fades(music_bus * 0.90 + foley_bus * 0.94, 0.012, 0.38)
+    gain_db = target_lufs - dsp.integrated(raw_mix)
+    y = raw_mix
+    for _ in range(6):
+        y, _ = dsp.limiter(raw_mix * dsp.dbg(gain_db), ceil_db=-1.2)
+        cur_i = dsp.integrated(y)
+        if abs(cur_i - target_lufs) < 0.05:
+            break
+        gain_db += target_lufs - cur_i
+
+    metrics = dsp.audit_commercial_audio(y)
+    return y, metrics
+
+
+def render_diegetic_sfx_bed(
+    duration: float = 10.0,
+    foley_fn=None,
+    target_lufs: float = -14.8,
+    seed: int = 130900,
+) -> tuple[np.ndarray, dict]:
+    """Minimal airy harmonic cushion giving 100% spotlight to crisp literal diegetic SFX (strict -1.2 dBTP)."""
+    r = dsp.rng(seed)
+    n_tot = dsp.ns(duration)
+    music = synth_vinyl_room_air(duration, r, level=0.008)
+    dsp.place(music, synth_juno_analog_pad([60, 67, 71, 74], duration, vel=0.35), 0.0, 0.09)
+    foley = np.zeros((2, n_tot))
+    if foley_fn is not None:
+        foley_fn(foley, r, None)
+
+    ir = dsp.make_ir(rt60=0.80, seed=1312, pre=0.010, hf=1.5, density_lp=4800.0)
+    wet_f = dsp.convolve_st(foley, ir)[:, :n_tot] * 0.045
+    foley_bus = dsp.hp(foley + wet_f, 42.0, 2)
+    foley_bus = dsp.lp(foley_bus, 16500.0, 2)
+
+    raw_mix = dsp.fades(music * 0.55 + foley_bus * 1.0, 0.015, 0.35)
+    gain_db = target_lufs - dsp.integrated(raw_mix)
+    y = raw_mix
+    for _ in range(6):
+        y, _ = dsp.limiter(raw_mix * dsp.dbg(gain_db), ceil_db=-1.2)
+        cur_i = dsp.integrated(y)
+        if abs(cur_i - target_lufs) < 0.05:
+            break
+        gain_db += target_lufs - cur_i
+
+    metrics = dsp.audit_commercial_audio(y)
+    return y, metrics
+
